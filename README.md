@@ -37,6 +37,8 @@ node tools/preview.mjs 4187
 
 Open [the local preview](http://127.0.0.1:4187/). Rebuild and commit `offline.html` after changes to the app, version or license. To regenerate the original home screen icons, run `node tools/icons.mjs`. Use a new preview port for a fresh service worker cache.
 
+For an optional comparison with recorded instruments, use FFmpeg and a separate local sample directory. See [measurements and fixture selection](docs/MEASUREMENTS.md) before running `node tools/recordings.mjs ../tuner-samples`. The app and the automated tests work without these files.
+
 GitHub Pages serves the root of `main` in [peterkuo/webTuner](https://github.com/peterkuo/webTuner). After release authorization and confirmation of the GitHub destination, run `node tools/publish.mjs` on a clean main branch with the correct origin. Verify the Pages deployment separately.
 
 ## Author and license

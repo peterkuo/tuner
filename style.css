@@ -130,7 +130,7 @@ select { position:absolute; inset:0; width:100%; height:100%; opacity:0; font-si
   font: 500 max(18px,4.3cqw)/1.2 ui-monospace,"Consolas",monospace;
   font-variant-numeric: tabular-nums;
 }
-#cents:not(:empty) { border-left: 1px solid #34423470; padding-left:.7em; margin-left:.7em }
+#cents:not(:empty) { min-width:calc(5ch + .7em + 1px); text-align:center; border-left: 1px solid #34423470; padding-left:.7em; margin-left:.7em }
 [data-state=low] .pitch i:first-child,[data-state=high] .pitch i:last-child,
 [data-state=low] #status,[data-state=high] #status { color:#9a3516; opacity:1 }
 [data-state=tuned] .pitch i,[data-state=tuned] #note,[data-state=tuned] #status,
@@ -263,6 +263,8 @@ pre { white-space:pre-wrap }
 }
 @media (prefers-reduced-motion: no-preference) {
   #needle { transition:d 90ms linear }
+  #signal i { transition:opacity 180ms ease-out }
+  #signal i.on { transition-duration:60ms }
 }
 
 /* Keep both rows within reach when browser chrome shortens the viewport. */

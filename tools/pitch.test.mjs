@@ -115,3 +115,69 @@ test('48 kHz harmonic signal stays readable and follows a 25-cent step', () => {
     if (i >= 156) assert.ok(Math.abs(reading.cents - 25) <= 1);
   }
 });
+
+test('Keep the light and needle steady around the tuning boundary without widening it', () => {
+  for (const sign of [-1, 1]) {
+    const read = tuner.createNoteReader();
+    for (let i = 0; i < 30; i++) {
+      const r = read(hz(sign * (i % 2 ? 3.6 : 3.4)), 440, i * 40);
+      assert.equal(r.cents, sign * 3);
+      assert.equal(r.state, 'tuned');
+    }
+    assert.equal(read(hz(sign * 3.6), 440, 1240).state, 'tuned');
+    assert.equal(read(hz(sign * 3.6), 440, 1280).cents, sign * 4);
+    assert.equal(read(hz(sign * 3), 440, 1320).state, 'tuned');
+    assert.equal(read(hz(sign * 4), 440, 1360).state, sign > 0 ? 'high' : 'low');
+  }
+});
+
+test('Do not carry an unstable attack or old measurements across a pause', () => {
+  const track = createTracker();
+  for (const [i, pitch] of [220, 440, 880, 440].entries()) {
+    assert.equal(track(pitch, i * 40), undefined);
+  }
+  assert.equal(track(440, 160), undefined);
+  assert.equal(track(440, 200), 440);
+  assert.equal(track(undefined, 520), 440);
+  assert.equal(track(220, 560), 440);
+  assert.equal(track(220, 600), 440);
+  assert.equal(track(220, 640), 220);
+  assert.equal(track(440, 1120), undefined);
+});
+
+test('Resolve weak fundamentals under harmonics and background noise', () => {
+  const detect = createDetector(48000, 4096);
+  let seed = 42;
+  for (const base of [73.42, 110, 329.63, 440]) {
+    for (const multiple of [2, 3]) {
+      const block = Float32Array.from({length:4096}, (_, i) => {
+        const phase = 2 * Math.PI * i * base / 48000;
+        const noise = (seed = seed * 16807 % 2147483647) / 2147483647 - 0.5;
+        return 0.07 * Math.sin(phase) + 0.45 * Math.sin(multiple * phase) + 0.05 * noise;
+      });
+      assert.ok(Math.abs(1200 * Math.log2(detect(block).frequency / base)) < 1);
+    }
+  }
+  const high = Float32Array.from({length:4096}, (_, i) => 0.5 * Math.sin(2 * Math.PI * 1760 * i / 48000));
+  assert.equal(detect(high).frequency, undefined);
+});
+
+test('An actual correction settles on the dial promptly in both directions', () => {
+  for (const step of [-25, -8, -4, 4, 8, 25]) {
+    const detect = createDetector(48000, 4096);
+    const track = createTracker(), read = tuner.createNoteReader();
+    const block = new Float32Array(4096);
+    let phase = 0;
+    for (let i = 0; i < 40; i++) {
+      block.copyWithin(0, 1920);
+      for (let j = block.length - 1920; j < block.length; j++) {
+        phase += 2 * Math.PI * hz(i < 25 ? 0 : step) / 48000;
+        block[j] = 0.35 * Math.sin(phase) + 0.15 * Math.sin(2 * phase) + 0.05 * Math.sin(3 * phase);
+      }
+      const reading = read(track(detect(block).frequency, i * 40), 440, i * 40);
+      const elapsed = (i - 24) * 40;
+      if (elapsed >= 240) assert.ok(Math.abs(reading.cents - step) <= 1);
+      if (elapsed >= 320) assert.equal(reading.cents, step);
+    }
+  }
+});

@@ -87,18 +87,14 @@ function drawScale() {
 drawScale();
 tall.addEventListener('change', () => {
   // Move the needle with its pivot, without animating between coordinate systems.
-  const needle = el('needle');
-  needle.style.transition = 'none';
   drawScale();
-  render();
-  needle.getBoundingClientRect();
-  needle.style.transition = '';
+  render(true);
 });
 
 function setText(node, value) {
   if (node.textContent !== value) node.textContent = value;
 }
-function render() {
+function render(reposition = false) {
   const reading = session?.reading;
   const state = error ? 'error' : session ? reading?.state || (session.stream ? 'listen' : 'pending')
     : tone ? 'playing' : 'idle';
@@ -118,6 +114,8 @@ function render() {
   const {note, octave, cents} = reading || {note:'A',octave:4,cents:0};
   const label = waiting ? '–' : note+octave;
   if (el('note').textContent !== label) {
+    // A different note has a new zero. Do not sweep through the green zone.
+    reposition = true;
     el('note').textContent = label[0];
     if (!waiting) {
       if (note.length > 1) el('note').append(Object.assign(document.createElement('sup'), {textContent:'♯'}));
@@ -130,7 +128,13 @@ function render() {
   const pivot = tall.matches ? 346 : 216;
   const angle = Math.atan2(x-330,pivot-y);
   const dx = Math.cos(angle), dy = Math.sin(angle);
-  el('needle').setAttribute('d',`M${330-2*dx} ${pivot-2*dy}L${x-dx} ${y-dy}L${x+dx} ${y+dy}L${330+2*dx} ${pivot+2*dy}Z`);
+  const needle = el('needle');
+  if (reposition) needle.style.transition = 'none';
+  needle.setAttribute('d',`M${330-2*dx} ${pivot-2*dy}L${x-dx} ${y-dy}L${x+dx} ${y+dy}L${330+2*dx} ${pivot+2*dy}Z`);
+  if (reposition) {
+    needle.getBoundingClientRect();
+    needle.style.transition = '';
+  }
 }
 
 function calibrate(delta) {
@@ -198,11 +202,15 @@ mic.onclick = async () => {
       const level = Math.max(0,Math.ceil(Math.log2(result.rms / 0.003)));
       Array.from(el('signal').children).forEach((bar,i) => bar.classList.toggle('on',i < level));
       const time = performance.now();
-      const previous = frequency;
       frequency = update(result.frequency, time);
       const reading = active.readNote(frequency, reference, time);
+      // Show corrections immediately. Limit changes to the last Hz digit
+      // while the needle is steady, including the final update after settling.
+      const value = frequency?.toFixed(1);
       if (reading?.midi !== active.reading?.midi || reading?.cents !== active.reading?.cents ||
-          frequency?.toFixed(1) !== previous?.toFixed(1)) {
+          (value !== active.shownHz && time - active.shownAt >= 160)) {
+        active.shownAt = time;
+        active.shownHz = value;
         active.reading = reading;
         render();
       }
