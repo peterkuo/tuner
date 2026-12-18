@@ -1,0 +1,29 @@
+{
+  "name": "webTuner",
+  "year": 2026,
+  "baseline": {
+    ".gitattributes": "23302dd90b8bb74b44d365fafef8df20f809b61cb347023951ecf60a88a29651",
+    ".gitignore": "77b7151cf9d32ebd2722be2cf4ea982087619fe87dd849d557becb2e950ea4d4",
+    ".nojekyll": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "AGENTS.md": "c63328759c89fcc4caa5784cbd85bc0e3f8a8481da741bb3bb27fdae55a81e74",
+    "app.js": "61e1344a21085ca11d5fe21a1aee9fdabc4747d5ff064f90aabfcff520d8bfbb",
+    "docs/HANDOFF.md": "7a22b9fd34801733a349c50a78dd8dd19722acf49bb29e5175bb3929f8e46657",
+    "docs/RIGHTS.md": "3822ca9b134724dcd16bd15b3a117d89df16cb40efc52ef4f511c3c2e54627eb",
+    "download.js": "c13b0d35e5dfc7acb28a9f085aaa7b2a75bcb085176be573e4298ca8aa29f32c",
+    "index.html": "f141c1bc5411511ecf0ca232631200e0abcf8ffdc5f80019b305ba05a563b6b2",
+    "LICENSE": "e73d073e797e72013a32ccd990bf617d0a238fd5f7c4b97777744f83b7acbc2d",
+    "locales.js": "84291fc63d2e99f6fdabc065b7f466a71e150a75d2ce9bf8cff10f106c3481ae",
+    "manifest.webmanifest": "cf0ad6d4d7441f3abfb9c1d6bbaf91be26dc123c6592164ceb18a8e90d3a9dc8",
+    "README.md": "5179c7bf22f47b114b6da58425ff7d466c54d994e06c3860adfc51863b51546f",
+    "site.js": "e3ef1a5e18d9fe28a0788543fc1610ab6cb9ce24ca4d95032cfc9a8e12c22a0a",
+    "style.css": "30ceeca9655ca3383639b80cdd874112815f9b7603a4eecb588569857447d800",
+    "sw.js": "f7d7bb4408357cedfc85abb61492f9010370d83fdb82265306dca556fe1878d2",
+    "tools/icons.mjs": "960c020e76786eb55957233db22b528f3bc14ac87a7a4b2fded06df309feaaaa",
+    "tools/offline.mjs": "b98c8fe1bb8d22d70ca7c063f16a3ce70c41c3834043d4fb8c6013ed1997c91f",
+    "tools/preview.mjs": "78c96a098f9b45e9dfe4e95e9b2a7913680a396938252f85b9739d0354adc4e6",
+    "tools/publish.mjs": "19ed0e2d02d461a8b612ef3c80c0ffccfc354ec11f51c6986e9dc7e67585a7e6",
+    "tools/verify.mjs": "d045330cd4b0d7a266182fd08254c914625ddf152dd8d549ad6a100dbd6e0ae0",
+    "version.js": "446473e722f98b55c33294a870b76b4ed9219352a9824fb9dbbcbede90c6bbe7",
+    "docs/WEBAPP-RULES.md": "a38734fe84a18445820331dd18f01b5c03138c1477cb9c45ad0ce00e704d0fa5"
+  }
+}
