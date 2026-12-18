@@ -1,29 +1,46 @@
 # webTuner
 
-A starter counter for iPhone, iPad, Android phones and tablets, and desktop browsers. Press + or − to count. Clear resets the value. The count is kept in memory.
+[Open the local preview](http://127.0.0.1:4187/) · [Standalone HTML](offline.html)
 
-## Offline use
+A chromatic tuner for iPhone, iPad, Android phones and tablets, and desktop browsers. It recognizes one note at a time, including sharps, without an instrument menu.
 
-With the page focused, use Ctrl+S, ⌘S or **? → Download offline HTML**. Open the saved file in a browser with JavaScript enabled. Download it again for updates.
+## Tune by ear or by eye
 
-For iPhone and iPad, use Safari’s Share menu and Add to Home Screen. For Android phones and tablets, open Chrome’s menu and choose Install or Add to Home screen. Launch once online to cache the app.
+1. Tap **Start tuning** and allow microphone access. Play or sing a single steady note. Mute other strings.
+2. Check the note and octave first. The tuner shows the nearest note in twelve-tone equal temperament. It cannot tell which note you intended.
+3. If the needle points left, raise the pitch. If it points right, lower it. Green in the center means the displayed error is within ±3 cents. A hundred cents is one semitone.
 
-Automatic uses the browser’s primary language or English if unsupported. Choose from 18 languages. Only the language preference is saved locally. Analytics are disabled until configured.
+The idle display shows the A4 reference. Adjust it with − and + from 415 to 466 Hz in 1 Hz steps. The default is 440 Hz. Tap the speaker to stop listening and play A4 for three seconds. Tap again to stop. Check volume, silent mode and audio output if you hear nothing.
 
-## Development
+The detector looks for pitches from 30 to 1400 Hz. Background noise, chords, strong overtones and low-frequency filtering by the microphone can cause missed notes or octave errors. Move closer to the instrument or try the reference tone.
+
+## Privacy and offline use
+
+Audio is analyzed locally and never saved or sent. Stopping, switching apps or locking the screen releases the microphone. Return to the page and start again. A browser that supports microphone access and a secure context such as HTTPS or localhost are required for live tuning.
+
+- On **iPhone and iPad**, open the site in Safari and choose Share → Add to Home Screen → Add.
+- On **Android phones and tablets**, use the Chrome menu and choose Install or Add to Home screen. Follow the prompts.
+- Open the installed app once online so it can cache its files. Offline availability depends on the browser keeping that cache.
+- With the page focused, use **Ctrl+S**, **⌘S** or **? → Download offline HTML**. Open the saved `webTuner.html` alone in a browser. It includes the tuner, tone, translations and MIT license. Download a new copy for updates. Some local file viewers block JavaScript or microphone access. Use the HTTPS site or a local preview in that case.
+
+The globe offers 18 languages. Automatic uses the browser’s first preferred language and falls back to English. A query such as `?lang=ja` overrides the saved language for that visit. Only language and A4 calibration are saved as preferences. There are no analytics or third-party requests.
+
+## Local development
 
 Use Node.js 22.15+ or 24+ and Git. Run from the project root.
 
 ```sh
 node tools/offline.mjs
-node --test tools/verify.mjs
-node tools/preview.mjs
+node --test tools/verify.mjs tools/pitch.test.mjs
+node tools/preview.mjs 4187
 ```
 
-Open [the preview](http://127.0.0.1:4173/). A different port can be passed as the last argument. After release authorization, use `node tools/publish.mjs` on clean main with the confirmed origin. Verify Pages separately.
+Rebuild and commit `offline.html` after changes to the app, version or license. To regenerate the original home screen icons, run `node tools/icons.mjs`. Use a new preview port for a fresh service worker cache.
+
+There is no public deployment yet. After release authorization and confirmation of the GitHub destination, run `node tools/publish.mjs` on a clean main branch with the correct origin. Verify the Pages deployment separately.
 
 ## Author and license
 
 I write under the pen name TaiOne, which sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.
 
-[MIT License](LICENSE) · [Handoff](docs/HANDOFF.md)
+[MIT License](LICENSE) · [Handoff](docs/HANDOFF.md) · [Sources and rights](docs/RIGHTS.md)
