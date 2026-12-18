@@ -56,9 +56,17 @@ function createTracker() {
     if (recent.length > 3) recent.shift();
     if (recent.length < 3) return;
     const median = [...recent].sort((a, b) => a - b)[1];
-    // Follow a new note immediately while damping small fluctuations.
-    pitch = !pitch || Math.abs(Math.log2(median / pitch)) > 0.035
-      ? median : pitch + 0.38 * (median - pitch);
+    // Work in cents so bass and treble respond equally. Once the median
+    // confirms a clear note change, don't sweep through intermediate notes.
+    const delta = pitch ? 1200 * Math.log2(median / pitch) : Infinity;
+    if (Math.abs(delta) >= 42) {
+      pitch = median;
+    } else {
+      // Resist wobble, but follow a large correction or three agreeing samples.
+      const steady = recent.every(hz => Math.abs(1200 * Math.log2(hz / median)) < 0.75);
+      const gain = Math.abs(delta) >= 10 ? 0.70 : steady ? 0.56 : 0.15;
+      pitch *= 2 ** (delta * gain / 1200);
+    }
     return pitch;
   };
 }
@@ -68,6 +76,7 @@ function identify(frequency, reference) {
   const midi = Math.round(semitones);
   const cents = Math.round((semitones - midi) * 100);
   return {
+    midi,
     note: ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][midi % 12],
     octave: Math.floor(midi / 12) - 1,
     cents,
@@ -75,4 +84,27 @@ function identify(frequency, reference) {
   };
 }
 
-if (typeof module !== 'undefined') module.exports = { createDetector, createTracker, identify };
+// At the midpoint between notes a tiny fluctuation can move the needle
+// across the entire scale. Confirm a near-edge crossing before switching.
+function createNoteReader() {
+  let current, calibration, crossedAt;
+  return (frequency, reference, time) => {
+    const next = frequency ? identify(frequency, reference) : null;
+    if (next && current && calibration === reference &&
+        Math.abs(next.midi - current.midi) === 1) {
+      const direction = next.midi - current.midi;
+      if (direction * next.cents <= -47) {
+        crossedAt ??= time;
+        if (time - crossedAt < 160) {
+          return { ...current, cents: direction * 50, state: direction > 0 ? 'high' : 'low' };
+        }
+      }
+    }
+    crossedAt = undefined;
+    calibration = reference;
+    current = next;
+    return next;
+  };
+}
+
+if (typeof module !== 'undefined') module.exports = { createDetector, createTracker, identify, createNoteReader };

@@ -99,7 +99,7 @@ function setText(node, value) {
   if (node.textContent !== value) node.textContent = value;
 }
 function render() {
-  const reading = frequency && session ? identify(frequency,reference) : null;
+  const reading = session?.reading;
   const state = error ? 'error' : session ? reading?.state || (session.stream ? 'listen' : 'pending')
     : tone ? 'playing' : 'idle';
   const screen = el('screen');
@@ -137,6 +137,7 @@ function calibrate(delta) {
   reference = Math.min(466,Math.max(415,reference+delta));
   try { localStorage.setItem('webTuner.a4',reference); } catch {}
   if (tone) tone.osc.frequency.value = reference;
+  if (session) session.reading = session.readNote(frequency, reference, performance.now());
   render();
 }
 el('minus').onclick = () => calibrate(-1);
@@ -169,7 +170,7 @@ mic.onclick = async () => {
   if (session) return stop();
   stop();
   if (!navigator.mediaDevices?.getUserMedia || !AudioEngine) return stop('unavailable');
-  const active = session = {};
+  const active = session = {readNote: createNoteReader()};
   render();
   try {
     const ctx = active.ctx = new AudioEngine();
@@ -196,9 +197,13 @@ mic.onclick = async () => {
       const result = detect(samples);
       const level = Math.max(0,Math.ceil(Math.log2(result.rms / 0.003)));
       Array.from(el('signal').children).forEach((bar,i) => bar.classList.toggle('on',i < level));
-      const next = update(result.frequency, performance.now());
-      if (next !== frequency && (!next || !frequency || Math.abs(next-frequency) >= 0.001)) {
-        frequency = next;
+      const time = performance.now();
+      const previous = frequency;
+      frequency = update(result.frequency, time);
+      const reading = active.readNote(frequency, reference, time);
+      if (reading?.midi !== active.reading?.midi || reading?.cents !== active.reading?.cents ||
+          frequency?.toFixed(1) !== previous?.toFixed(1)) {
+        active.reading = reading;
         render();
       }
     }, 40);
