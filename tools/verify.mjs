@@ -55,3 +55,12 @@ test('cache and home screen assets are local', () => {
   assert.equal(manifest.start_url,'./');
   for (const icon of manifest.icons) assert.ok(files.has(icon.src), icon.src);
 });
+
+test('Canonical homepage, alternate languages and sitemap agree', () => {
+  const site = 'https://peterkuo.github.io/webTuner/';
+  const html = read('index.html');
+  const urls = [['x-default',site],...Object.keys(messages).map(lang=>[lang,site+'?lang='+lang])];
+  assert.ok(html.includes('<link rel="canonical" href="'+site+'">'));
+  assert.deepEqual([...html.matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)].map(m=>m.slice(1)),urls);
+  assert.deepEqual([...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]), urls.map(([,url])=>url));
+});

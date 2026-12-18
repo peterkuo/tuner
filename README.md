@@ -1,6 +1,6 @@
 # webTuner
 
-[Open the local preview](http://127.0.0.1:4187/) · [Standalone HTML](offline.html)
+**[Open webTuner](https://peterkuo.github.io/webTuner/)** · [Standalone HTML](https://peterkuo.github.io/webTuner/offline.html)
 
 A chromatic tuner for iPhone, iPad, Android phones and tablets, and desktop browsers. It recognizes one note at a time, including sharps, without an instrument menu.
 
@@ -23,7 +23,7 @@ Audio is analyzed locally and never saved or sent. Stopping, switching apps or l
 - Open the installed app once online so it can cache its files. Offline availability depends on the browser keeping that cache.
 - With the page focused, use **Ctrl+S**, **⌘S** or **? → Download offline HTML**. Open the saved `webTuner.html` alone in a browser. It includes the tuner, tone, translations and MIT license. Download a new copy for updates. Some local file viewers block JavaScript or microphone access. Use the HTTPS site or a local preview in that case.
 
-The globe offers 18 languages. Automatic uses the browser’s first preferred language and falls back to English. A query such as `?lang=ja` overrides the saved language for that visit. Only language and A4 calibration are saved as preferences. There are no analytics or third-party requests.
+The globe offers 18 languages. Automatic uses the browser’s first preferred language and falls back to English. A query such as `?lang=ja` overrides the saved language for that visit. Only language and A4 calibration are saved as preferences. The app has no analytics or third-party requests. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) logs visitor IP addresses for security.
 
 ## Local development
 
@@ -35,9 +35,9 @@ node --test tools/verify.mjs tools/pitch.test.mjs
 node tools/preview.mjs 4187
 ```
 
-Rebuild and commit `offline.html` after changes to the app, version or license. To regenerate the original home screen icons, run `node tools/icons.mjs`. Use a new preview port for a fresh service worker cache.
+Open [the local preview](http://127.0.0.1:4187/). Rebuild and commit `offline.html` after changes to the app, version or license. To regenerate the original home screen icons, run `node tools/icons.mjs`. Use a new preview port for a fresh service worker cache.
 
-There is no public deployment yet. After release authorization and confirmation of the GitHub destination, run `node tools/publish.mjs` on a clean main branch with the correct origin. Verify the Pages deployment separately.
+GitHub Pages serves the root of `main` in [peterkuo/webTuner](https://github.com/peterkuo/webTuner). After release authorization and confirmation of the GitHub destination, run `node tools/publish.mjs` on a clean main branch with the correct origin. Verify the Pages deployment separately.
 
 ## Author and license
 
