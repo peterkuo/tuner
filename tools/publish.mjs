@@ -36,7 +36,7 @@ function publish() {
   const changed = readFileSync('version.js', 'utf8').trim() !== source;
   if (changed) writeFileSync('version.js', source + '\n');
   buildOffline();
-  execFileSync(process.execPath, ['--test', 'tools/verify.mjs'], { stdio: 'inherit' });
+  execFileSync(process.execPath, ['--test', 'tools/verify.mjs', 'tools/pitch.test.mjs'], { stdio: 'inherit' });
   const releaseFiles = ['version.js', 'offline.html'];
   if (git('status', '--porcelain', '--', ...releaseFiles)) {
     git('add', '--', ...releaseFiles);

@@ -4,21 +4,29 @@ const el = id => document.getElementById(id);
 const storageKey = 'webTuner.language';
 const language = el('language');
 const dialog = document.querySelector('dialog');
+const mic = el('mic'), speaker = el('tone');
 let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
-try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+let reference = 440;
+try {
+  choice ||= matchLanguage(localStorage.getItem(storageKey));
+  const saved = Number(localStorage.getItem('webTuner.a4'));
+  if (Number.isInteger(saved) && saved >= 415 && saved <= 466) reference = saved;
+} catch {}
+let t, session, tone, frequency, error;
 el('version').textContent = RELEASE;
 language.add(new Option('', 'auto'));
 for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
 
 function translate() {
   const code = choice || detectLanguage(navigator.languages, navigator.language);
-  const t = messages[code];
+  t = messages[code];
   document.documentElement.lang = code;
   document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
   language.options[0].textContent = t.auto;
   language.value = choice || 'auto';
   for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  render();
 }
 language.onchange = () => {
   choice = matchLanguage(language.value);
@@ -35,11 +43,192 @@ language.onchange = () => {
 };
 window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
 el('help').onclick = () => dialog.showModal();
-translate();
 
-// Replace this demo with the actual tool.
-let count = 0;
-const show = n => { count = n; el('value').textContent = String(n); };
-el('add').onclick = () => show(count + 1);
-el('subtract').onclick = () => show(count - 1);
-el('reset').onclick = () => show(0);
+// Both the needle and ticks use the same circular scale, in cents.
+const tall = matchMedia('(max-aspect-ratio: 13/20)');
+function point(cents, radius) {
+  if (tall.matches) {
+    const angle = cents * Math.PI / 135;
+    return [330 + Math.sin(angle) * (radius-66), 346 - Math.cos(angle) * (radius-66)];
+  }
+  const angle = cents * Math.PI / 187.5;
+  return [330 + Math.sin(angle) * radius, 412 - Math.cos(angle) * radius];
+}
+function mark(type, attrs, text = '') {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', type);
+  for (const [key,value] of Object.entries(attrs)) node.setAttribute(key,value);
+  node.textContent = text;
+  el('scale').append(node);
+}
+function arc(radius, limit, color, width) {
+  const r = tall.matches ? radius - 66 : radius;
+  mark('path',{d:'M'+point(-limit,radius)+' A'+r+' '+r+' 0 0 1 '+point(limit,radius),
+    fill:'none',stroke:color,'stroke-width':width,'stroke-linecap':'butt'});
+}
+function drawScale() {
+  el('scale').replaceChildren();
+  el('dial').setAttribute('viewBox',tall.matches ? '0 0 660 377' : '0 0 660 246');
+  for (const item of document.querySelectorAll('.hub,.accidentals')) {
+    item.setAttribute('transform', tall.matches ? 'translate(0,130)' : 'translate(0,0)');
+  }
+  arc(332,50,'currentColor',2);
+  arc(347,3,'#5d966f',30);
+  for (let c = -50; c <= 50; c++) {
+    const major = c%10 === 0;
+    const [x1,y1] = point(c,332);
+    const [x2,y2] = point(c,major ? 362 : c%5===0 ? 354 : 344);
+    mark('line',{x1,y1,x2,y2,stroke:'currentColor','stroke-width':major?3.5:c%5===0?2.5:1.5});
+    if (major) {
+      const [x,y] = point(c,383);
+      mark('text',{x,y:y+7}, c > 0 ? '+'+c : String(c).replace('-','−'));
+    }
+  }
+}
+drawScale();
+tall.addEventListener('change', () => {
+  // Move the needle with its pivot, without animating between coordinate systems.
+  const needle = el('needle');
+  needle.style.transition = 'none';
+  drawScale();
+  render();
+  needle.getBoundingClientRect();
+  needle.style.transition = '';
+});
+
+function setText(node, value) {
+  if (node.textContent !== value) node.textContent = value;
+}
+function render() {
+  const reading = frequency && session ? identify(frequency,reference) : null;
+  const state = error ? 'error' : session ? reading?.state || (session.stream ? 'listen' : 'pending')
+    : tone ? 'playing' : 'idle';
+  const screen = el('screen');
+  if (screen.dataset.state !== state) screen.dataset.state = state;
+  setText(el('status'), t[error || state]);
+  setText(el('hint'), t[tone ? 'volume' : 'visible']);
+  setText(mic.querySelector('span'), t[session ? 'stop' : 'start']);
+  mic.setAttribute('aria-pressed', Boolean(session));
+  speaker.setAttribute('aria-pressed', Boolean(tone));
+  speaker.title = t[tone ? 'stop' : 'play'];
+  speaker.setAttribute('aria-label',speaker.title);
+  setText(el('reference'), String(reference));
+  el('minus').disabled = reference <= 415;
+  el('plus').disabled = reference >= 466;
+  const waiting = session && !reading;
+  const {note, octave, cents} = reading || {note:'A',octave:4,cents:0};
+  const label = waiting ? '–' : note+octave;
+  if (el('note').textContent !== label) {
+    el('note').textContent = label[0];
+    if (!waiting) {
+      if (note.length > 1) el('note').append(Object.assign(document.createElement('sup'), {textContent:'♯'}));
+      el('note').append(Object.assign(document.createElement('sub'), {textContent:octave}));
+    }
+  }
+  setText(el('frequency'),waiting ? '— Hz' : (frequency || reference).toFixed(1)+' Hz');
+  setText(el('cents'),reading ? (cents > 0 ? '+' : '') + cents + ' ¢' : '');
+  const [x,y] = point(cents,362);
+  const pivot = tall.matches ? 346 : 216;
+  const angle = Math.atan2(x-330,pivot-y);
+  const dx = Math.cos(angle), dy = Math.sin(angle);
+  el('needle').setAttribute('d',`M${330-2*dx} ${pivot-2*dy}L${x-dx} ${y-dy}L${x+dx} ${y+dy}L${330+2*dx} ${pivot+2*dy}Z`);
+}
+
+function calibrate(delta) {
+  reference = Math.min(466,Math.max(415,reference+delta));
+  try { localStorage.setItem('webTuner.a4',reference); } catch {}
+  if (tone) tone.osc.frequency.value = reference;
+  render();
+}
+el('minus').onclick = () => calibrate(-1);
+el('plus').onclick = () => calibrate(1);
+
+const AudioEngine = window.AudioContext || window.webkitAudioContext;
+function closeAudio(ctx) {
+  if (ctx && ctx.state !== 'closed') ctx.close().catch(()=>{});
+}
+function stop(reason) {
+  const active = session;
+  session = undefined;
+  frequency = undefined;
+  error = reason;
+  if (active) {
+    clearInterval(active.timer);
+    active.stream?.getTracks().forEach(track => track.stop());
+    closeAudio(active.ctx);
+  }
+  if (tone) {
+    clearTimeout(tone.timer);
+    closeAudio(tone.ctx);
+    tone = undefined;
+  }
+  for (const bar of el('signal').children) bar.classList.remove('on');
+  render();
+}
+
+mic.onclick = async () => {
+  if (session) return stop();
+  stop();
+  if (!navigator.mediaDevices?.getUserMedia || !AudioEngine) return stop('unavailable');
+  const active = session = {};
+  render();
+  try {
+    const ctx = active.ctx = new AudioEngine();
+    // Resume inside the tap, before the permission prompt. A late grant must
+    // never reopen the mic after cancellation or after leaving the page.
+    ctx.resume().catch(() => { if (active === session) stop('failed'); });
+    const stream = await navigator.mediaDevices.getUserMedia({audio:{
+      echoCancellation:false, noiseSuppression:false, autoGainControl:false, channelCount:1
+    }});
+    if (session !== active) return stream.getTracks().forEach(track=>track.stop());
+    active.stream = stream;
+    stream.getAudioTracks()[0].onended = () => { if (session === active) stop('failed'); };
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 2 ** Math.ceil(Math.log2(ctx.sampleRate * 0.08));
+    const samples = new Float32Array(analyser.fftSize);
+    const input = active.input = ctx.createMediaStreamSource(stream);
+    input.connect(analyser);
+    const detect = createDetector(ctx.sampleRate, samples.length);
+    const update = createTracker();
+    render();
+    active.timer = setInterval(() => {
+      if (active !== session) return;
+      analyser.getFloatTimeDomainData(samples);
+      const result = detect(samples);
+      const level = Math.max(0,Math.ceil(Math.log2(result.rms / 0.003)));
+      Array.from(el('signal').children).forEach((bar,i) => bar.classList.toggle('on',i < level));
+      const next = update(result.frequency, performance.now());
+      if (next !== frequency && (!next || !frequency || Math.abs(next-frequency) >= 0.001)) {
+        frequency = next;
+        render();
+      }
+    }, 40);
+  } catch (err) {
+    if (active === session) stop(err.name === 'NotAllowedError' ? 'denied' : 'failed');
+  }
+};
+
+speaker.onclick = async () => {
+  if (tone) return stop();
+  stop();
+  const active = tone = {};
+  try {
+    const ctx = active.ctx = new AudioEngine();
+    const osc = active.osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.frequency.value = reference;
+    osc.connect(gain).connect(ctx.destination);
+    gain.gain.setValueAtTime(0,ctx.currentTime);
+    gain.gain.linearRampToValueAtTime(0.12,ctx.currentTime+0.03);
+    gain.gain.setValueAtTime(0.12,ctx.currentTime+2.85);
+    gain.gain.linearRampToValueAtTime(0,ctx.currentTime+3);
+    osc.start();
+    active.timer = setTimeout(() => { if (tone===active) stop(); },3050);
+    render();
+    await ctx.resume();
+  } catch {
+    if (tone === active) stop('audioError');
+  }
+};
+document.addEventListener('visibilitychange',()=>{ if (document.hidden) stop(); });
+window.addEventListener('pagehide',()=>stop());
+translate();
