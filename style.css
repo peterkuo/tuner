@@ -1,3 +1,10 @@
+/* Keep controls clear of the status bar and the translucent upper edge. */
+:root {
+  --clear-top: calc(env(safe-area-inset-top, 0px) + 28px);
+}
+@supports (height: 1svh) {
+  :root { --clear-top: calc(env(safe-area-inset-top, 0px) + clamp(20px, 5.5svh, 52px)) }
+}
 * { box-sizing: border-box }
 :root {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
@@ -185,7 +192,7 @@ pre { white-space:pre-wrap }
   body { padding:0 }
   main {
     width:100%; min-height:100vh; min-height:100dvh;
-    padding: max(16px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+    padding: max(16px, var(--clear-top)) max(18px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
     gap: 18px; border:none; border-radius:0; box-shadow:none;
   }
   .controls { --key: 60px; gap:14px }
@@ -219,13 +226,13 @@ pre { white-space:pre-wrap }
   #dial { margin-top:24px; width: min(100%, 60dvh); align-self:center }
 }
 @media (max-width: 370px), (max-height: 650px) {
-  main { gap: 12px; padding: max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)) }
+  main { gap: 12px; padding: max(10px,var(--clear-top)) max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)) }
   header { gap: 10px }
   strong { font-size:20px }
   .controls { --key:48px; gap:14px }
 }
 @media (orientation:landscape) and (max-height: 762px), (pointer: coarse) and (orientation: landscape) {
-  main { grid-template-columns: minmax(0,1fr) 34%; grid-template-rows:auto 1fr; width:100%; min-height:100dvh; border:0; box-shadow:none; border-radius:0 }
+  main { grid-template-columns: minmax(0,1fr) 34%; grid-template-rows:auto 1fr; width:100%; min-height:100dvh; padding-top:var(--clear-top); border:0; box-shadow:none; border-radius:0 }
   body { padding:0 }
   header { grid-column: 1/-1 }
   .controls { display:grid; grid-template-columns: 1fr; align-content:center; gap:clamp(12px,4vh,32px); --key:clamp(44px,12vh,76px) }
@@ -242,7 +249,7 @@ pre { white-space:pre-wrap }
   #scale { font-size:20px }
 }
 @media (orientation:landscape) and (max-height: 490px) {
-  main { gap:8px 16px; padding: max(6px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left)) }
+  main { gap:8px 16px; padding: max(6px,var(--clear-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left)) }
   .bezel { padding:5px }
   .calibration span { display:none }
   #dial { width: min(100%, 119dvh) }
@@ -282,7 +289,7 @@ pre { white-space:pre-wrap }
   .numbers { font-size:min(5.6cqw,4dvh) }
 }
 @media (orientation:portrait) and (max-height: 510px) {
-  main { gap:8px; padding-block: max(6px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-bottom)) }
+  main { gap:8px; padding-block: max(6px,var(--clear-top)) max(12px,env(safe-area-inset-bottom)) }
   .controls { gap:10px; --key:44px; margin:0 }
   #dial { width:min(100%,58dvh); margin-top:25px; align-self:center }
   #note { font-size:11dvh }
@@ -291,3 +298,11 @@ pre { white-space:pre-wrap }
   .indicators { top:8px; font-size:13px }
   .numbers { font-size:15px }
 }
+
+#update:not([hidden]) {
+  display: block; width: 100%; height: auto; min-height: 44px; padding: 10px 14px;
+  font: inherit; font-weight: 600; white-space: normal; overflow-wrap: anywhere;
+  background: #206150; color: white; border: none; border-radius: 12px; cursor: pointer;
+}
+#update:disabled { opacity: .7 }
+#updateStatus:not(:empty) { display: block; margin: 8px 0; font-size: .95em }

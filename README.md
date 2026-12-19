@@ -1,6 +1,8 @@
 # webTuner
 
-**[Open webTuner](https://peterkuo.github.io/webTuner/)** · [Standalone HTML](https://peterkuo.github.io/webTuner/offline.html)
+**[Open webTuner](https://peterkuo.github.io/webTuner/)** · [Standalone HTML](https://peterkuo.github.io/webTuner/offline.html) · [Browse all apps](https://peterkuo.github.io/webApps/)
+
+After the first successful cache, use **? → Check for updates and install** to get a newer version. Reopening the site or Home Screen app keeps the installed version until you request an update. The new version takes effect on the next launch. Clearing site data removes the installed copy. Save the offline HTML first to keep this version. Saved files never update themselves.
 
 A chromatic tuner for iPhone, iPad, Android phones and tablets, and desktop browsers. It recognizes one note at a time, including sharps, without an instrument menu.
 

@@ -1,5 +1,11 @@
 # webTuner 交接
 
+## 手動更新與頂端檢查
+
+本次列入 [webApps](https://peterkuo.github.io/webApps/) 公開目錄，README 加入回程連結。首次成功快取後，僅在問號內按「檢查更新並安裝」才查版。新版下次啟動生效。
+
+Edge 模擬手機、平板直橫向與安全區，測過重開、復線不換版、更新失敗保留原版，以及安裝後斷網重開。仍需在 iPhone、iPad 的 Safari 和主畫面實測頂端清晰度及工具列伸縮，Android 手機和平板 Chrome 亦待實機確認。
+
 2026-12-18。由相鄰 webapp-kit 的 new.mjs 建立獨立 Git。首版 v001，核心實作 efb90bf。公開儲存庫 [peterkuo/webTuner](https://github.com/peterkuo/webTuner)，origin 指向此庫。Pages 來源為 main 根目錄，正式網址 [webTuner](https://peterkuo.github.io/webTuner/)。webTimer 和共用庫未改動。這次的實體調音器設計是本專案選擇，無新增跨專案規則。共用快照已核對。
 
 ## 產品和檔案
@@ -8,7 +14,7 @@
 - index.html、style.css 負責機身、按鍵、安全區和直橫向。app.js 畫表頭、切換語言和管理 Web Audio。直向長螢幕改用較高的表弧。調整時需一起檢查刻度、軸心、針尖、換向和錯誤狀態。
 - pitch.js 對時域樣本移除直流偏移，以正規化平方差找週期，再做拋物線內插。目標約 30–1400 Hz。每 40 ms 更新，取最近三筆中位數，小變化平滑，失去訊號約 420 ms 清空。環境噪音、強泛音、低音收音限制和多音可能誤判。
 - A4 預設 440 Hz，415–466 Hz 每次 1 Hz。喇叭試聽 3 秒，與收音互斥。停止、隱藏頁面或遲來授權均須釋放音軌。聲音不保存、不上傳。localStorage 僅存 webTuner.language 與 webTuner.a4。locales.js 有 18 語系，網址、手動、瀏覽器首選、英文依序處理。
-- version.js 決定頁面和 sw.js 快取版號。下載與主畫面快取分開。offline.html 由 tools/offline.mjs 原始碼內嵌產生，下載名 webTuner.html，不含當下偏好或收音。保留 MIT、署名、臺灣寄語。素材見 [RIGHTS](RIGHTS.md)。
+- version.js 提供手動查版依據。下載與主畫面快取分開。offline.html 由 tools/offline.mjs 原始碼內嵌產生，下載名 webTuner.html，不含當下偏好或收音。保留 MIT、署名、臺灣寄語。素材見 [RIGHTS](RIGHTS.md)。
 
 ## 開發與發布
 
