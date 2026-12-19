@@ -18,3 +18,7 @@
 - [智慧局商標檢索系統](https://cloud.tipo.gov.tw/S282/S282WV1/) 資料更新至 12 月 17 日。依申請案號查得 TaiOne 設計字 02553111（009、020 類）和 02520391（042 類）均為有效註冊。產品、圖示與安裝名稱沒有使用該筆名或他人設計字。
 - WEBTUNER 文字近似查詢有 431 筆，首 20 筆未見完全同名。網路已有 [WebTuner 擴充功能](https://chromewebstore.google.com/detail/webtuner/oeicomafpljbbhpkpillopfkeiebiooe) 和 [WebTuner 專案](https://hackaday.io/project/165285-webtuner)。本工具程式和圖示獨立製作，未採用這些作品的識別或宣稱相關。這是初查，沒有逐筆審查或排除全球同名風險。
 - 對照 [MIT 授權](https://opensource.org/license/mit)、[Pages 使用限制](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)及[資料收集說明](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection)。網站為免費靜態工具，無登入或交易，GitHub Pages 會基於安全目的記錄 IP，已在 README 說明。
+
+## 瀏覽統計（2026-12-20）
+
+正式站以 [GoatCounter 計數端點](https://www.goatcounter.com/help/pixel) 統計連線瀏覽。未散布第三方統計程式。固定路徑和標題，排除網址參數、操作與輸入。服務會處理 IP 與瀏覽器資訊以辨識工作階段。見[隱私說明](https://www.goatcounter.com/help/privacy)和[使用條款](https://www.goatcounter.com/help/terms)。公開說明見 README，下載版不啟用。

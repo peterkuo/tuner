@@ -6,6 +6,10 @@ Browser tabs check for a newer release each time you open or reload the page. In
 
 A chromatic tuner for iPhone, iPad, Android phones and tablets, and desktop browsers. It recognizes one note at a time, including sharps, without an instrument menu.
 
+## Page views
+
+On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/webTuner/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
+
 ## Tune by ear or by eye
 
 1. Tap **Start tuning** and allow microphone access. Play or sing a single steady note. Mute other strings.
@@ -25,7 +29,7 @@ Audio is analyzed locally and never saved or sent. Stopping, switching apps or l
 - Open the installed app once online so it can cache its files. Offline availability depends on the browser keeping that cache.
 - With the page focused, use **Ctrl+S**, **⌘S** or **? → Download offline HTML**. Open the saved `webTuner.html` alone in a browser. It includes the tuner, tone, translations and MIT license. Download a new copy for updates. Some local file viewers block JavaScript or microphone access. Use the HTTPS site or a local preview in that case.
 
-The globe offers 18 languages. Automatic uses the browser’s first preferred language and falls back to English. A query such as `?lang=ja` overrides the saved language for that visit. Only language and A4 calibration are saved as preferences. The app has no analytics or third-party requests. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) logs visitor IP addresses for security.
+The globe offers 18 languages. Automatic uses the browser’s first preferred language and falls back to English. A query such as `?lang=ja` overrides the saved language for that visit. Only language and A4 calibration are saved as preferences.  [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) logs visitor IP addresses for security.
 
 ## Local development
 
