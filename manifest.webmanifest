@@ -1,6 +1,6 @@
 {
-  "name": "webTuner",
-  "short_name": "webTuner",
+  "name": "Tuner",
+  "short_name": "Tuner",
   "lang": "en",
   "start_url": "./",
   "scope": "./",
@@ -18,5 +18,6 @@
       "sizes": "512x512",
       "type": "image/png"
     }
-  ]
+  ],
+  "dir": "ltr"
 }
