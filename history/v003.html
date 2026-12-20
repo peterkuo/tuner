@@ -1,0 +1,1374 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#eceae3">
+  <meta name="description" content="Tune one note at a time with a chromatic needle tuner for phones, tablets and desktops. Adjustable A4, reference tone and offline use.">
+  <title>webTuner · Chromatic Tuner</title>
+  <meta name="robots" content="noindex">
+  <style>
+* { box-sizing: border-box }
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  color: #363934;
+  background: #deded8;
+  --paper: #eceae3;
+  --orange: #c64520;
+}
+body {
+  margin: 0;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 24px;
+  background: radial-gradient(ellipse at 46% 30%,#f6f5f0, #e8e8e2 60%, #d9dad4);
+}
+main {
+  width: min(100%, 760px, 110vh);
+  padding: 24px 34px 36px;
+  display: grid;
+  gap: 24px;
+  grid-template-rows: auto 1fr auto;
+  border: 1px solid #c5c3b9;
+  border-radius: 42px;
+  background: linear-gradient(135deg,#f9f8f3 0%,#f0efe8 50%,#e8e6de);
+  box-shadow: inset 1px 2px 3px #fff, inset -2px -3px 4px #b2ac9c55,
+    0 3px #cac8be, 0 7px #c1bfb5, 0 9px 4px #87867b73,
+    0 18px 24px -8px #57554a42, 0 40px 66px -20px #49473947;
+}
+header,form,.controls,.calibration,.indicators,.pitch,.numbers {
+  display: flex;
+  align-items: center;
+}
+header { gap: 14px; padding-inline: 2px }
+strong { font-size: 24px; letter-spacing: -.9px; font-weight: 650 }
+#version { margin-inline-end:auto; color: #70736d; font: 14px ui-monospace,monospace }
+svg { display:block; width: 25px; fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; stroke-width:1.9 }
+.fork { width: 30px; stroke-width: 3.7; margin: 0 -10px 0 -4px; color:var(--orange) }
+button,select { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation }
+button,.round {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border: 1px solid #c3c0b5;
+  padding: 0;
+  border-radius: 16px;
+  background: linear-gradient(#fffefa,#eeece5);
+  box-shadow: inset 0 2px 2px #fff, 0 3px #c4c1b7, 0 4px 1px #a6a397, 0 6px 7px #5b564628;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+button:active:not(:disabled),#tone[aria-pressed=true] {
+  transform: translateY(3px);
+  box-shadow: inset 0 2px 4px #74684f33,0 1px #a39d90;
+}
+button:disabled { opacity: .5; cursor: default }
+button:focus-visible,label:focus-within,a:focus-visible { outline: 3px solid #256b87; outline-offset: 4px }
+.round {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  position: relative;
+  font-size: 23px;
+  font-weight: 500;
+  box-shadow: inset 0 1px 1px white,0 2px #cbc8bd,0 3px 4px #57513f33;
+}
+.round svg { width: 23px; stroke-width: 1.65 }
+select { position:absolute; inset:0; width:100%; height:100%; opacity:0; font-size:16px }
+.bezel {
+  display: grid;
+  padding: 8px;
+  border-radius: 27px;
+  background: linear-gradient(#373934,#72736b);
+  box-shadow: 0 2px 2px white,0 -1px 2px #626258,inset 0 3px 5px #1114;
+}
+.screen {
+  container-type: inline-size;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-radius: 20px;
+  background: linear-gradient(120deg,#f4f8e638,transparent 42%),linear-gradient(#c7d1ba,#d8e0ca 46%,#cbd5bd);
+  color: #29352d;
+  box-shadow: inset 0 5px 12px #24312559,inset 1px 1px 3px #27322499;
+}
+.indicators {
+  position: absolute;
+  inset: 5% 4.5% auto;
+  justify-content: space-between;
+  font-size: clamp(14px,3cqw,20px);
+  font-weight: 550;
+}
+#status { display: flex; align-items: center; gap: .5em }
+#status::before {
+  content: ""; width: .5em; height: .5em;
+  border-radius: 50%; background: currentColor; opacity: .5;
+}
+#signal { display:flex; gap:3px; align-items:end }
+#signal i { width: .24em; background: currentColor; height: .32em; opacity: .22 }
+#signal i:nth-child(2){ height:.5em }
+#signal i:nth-child(3){ height:.68em }
+#signal i:nth-child(4){ height:.86em }
+#signal i:nth-child(5){ height:1.04em }
+#signal i.on { opacity: 1 }
+#dial { width:100%; stroke:none; fill:currentColor; margin-top: 2cqw; overflow:visible }
+#scale { font: 600 19px Arial,sans-serif; text-anchor: middle }
+.accidentals { stroke: currentColor; fill: none; stroke-width: 3.8 }
+#needle { fill: #ce421c; filter:drop-shadow(2px 3px 1px #57382744) }
+.hub { filter:drop-shadow(0 3px 2px #30362859) }
+.readout { padding: 0 0 5.3cqw }
+.pitch { justify-content:center; gap:3cqw; margin:0 0 2cqw }
+.pitch i {
+  width: 3.5cqw; height: 4.7cqw; background:currentColor; opacity:.16;
+  clip-path: polygon(100% 0,100% 100%,0 50%);
+}
+.pitch i:last-child { transform:rotate(180deg) }
+#note {
+  width: 36cqw;
+  text-align: center;
+  font: 600 19cqw/1 Arial,sans-serif;
+  letter-spacing: -.05em;
+  text-shadow: 1px 2px 1px #30392621;
+}
+#note sub { font-size: .42em; vertical-align: baseline; margin-left: .07em }
+#note sup { font-size:.43em; vertical-align: .99em }
+.numbers {
+  justify-content: center;
+  font: 500 max(18px,4.3cqw)/1.2 ui-monospace,"Consolas",monospace;
+  font-variant-numeric: tabular-nums;
+}
+#cents:not(:empty) { min-width:calc(5ch + .7em + 1px); text-align:center; border-left: 1px solid #34423470; padding-left:.7em; margin-left:.7em }
+[data-state=low] .pitch i:first-child,[data-state=high] .pitch i:last-child,
+[data-state=low] #status,[data-state=high] #status { color:#9a3516; opacity:1 }
+[data-state=tuned] .pitch i,[data-state=tuned] #note,[data-state=tuned] #status,
+[data-state=playing] #status { color: #13603d; opacity: 1 }
+.screen[data-state=error] .indicators { inset:54% 6% 2%; justify-content:center }
+[data-state=error] #status { color: #822b13; text-align:center }
+[data-state=error] #status::before,[data-state=error] #signal { display:none }
+[data-state=error] .readout { visibility:hidden }
+#hint { display:none }
+[data-state=listen] #hint,[data-state=pending] #hint,[data-state=playing] #hint {
+  display: block; position:absolute; left:3%; right:3%; text-align:center;
+  font:500 clamp(13px,3.5cqw,19px)/1.24 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+:is([data-state=listen],[data-state=pending],[data-state=playing]) #frequency { visibility:hidden }
+.controls { gap: 18px; margin-top: 4px; --key: 68px }
+.calibration { gap: 14px; margin-right:auto; font-size:18px; font-weight:500; white-space:nowrap }
+.calibration span { color: #60635c; margin-right:.15em }
+.calibration b { font-size: 24px; font-variant-numeric: tabular-nums }
+.calibration button,#tone { width:var(--key); height:var(--key); font-size: 34px }
+#tone svg { width: 29px }
+#tone[aria-pressed=true] { color:var(--orange) }
+#mic {
+  background: linear-gradient(#ed7242,#dd5425);
+  border-color: #bf471b;
+  box-shadow: inset 0 2px 2px #ffbc93,0 3px #bb411a,0 5px #9e391b,0 7px 8px #94371644;
+  color: #fff;
+  text-shadow: 0 1px 2px #85321299;
+  font-size: 21px;
+  font-weight: 650;
+  gap: 10px;
+  height: var(--key);
+  width: 42%;
+  padding: 0 8px;
+  line-height:1.2;
+}
+#mic svg { flex-shrink:0 }
+#mic[aria-pressed=true] { background: linear-gradient(#536057,#39453d); border-color:#38433b; box-shadow: inset 0 2px 2px #849185,0 3px #303b32,0 5px #252e27,0 7px 8px #5554 }
+#mic[aria-pressed=true] svg { display:none }
+#mic[aria-pressed=true]::before { content:""; width:15px; height:15px; background:white; border-radius: 3px }
+dialog { width:min(92vw,480px); max-height:84dvh; padding:0 24px 26px; border:0; border-radius:24px; background:#f8f7f2; color:inherit; line-height:1.5 }
+dialog::backdrop { background:#20261e66 }
+form { position:sticky; top:0; background:#f8f7f2; justify-content:space-between; padding:14px 0; border-bottom:1px solid #d1d0c9 }
+h2,h3 { margin:0; font-size:1.1em }
+h2 { font-size:1.4em }
+h3 { margin-block:1em 0 }
+h3+p { margin-top:.2em }
+a { color:#23604a; display:inline-block; padding:8px 0 }
+#offline { font-weight:600 }
+footer { font-size:14px; color:#565951; border-top:1px solid #ccc }
+pre { white-space:pre-wrap }
+@media (max-width: 800px), (max-height: 762px), (pointer: coarse) and (orientation: portrait) {
+  body { padding:0 }
+  main {
+    width:100%; min-height:100vh; min-height:100dvh;
+    padding: max(16px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+    gap: 18px; border:none; border-radius:0; box-shadow:none;
+  }
+  .controls { --key: 60px; gap:14px }
+}
+@media (max-width: 580px), (max-aspect-ratio: 4/5) and (min-height: 680px) {
+  .controls { flex-wrap: wrap; gap: clamp(14px, 2.8vh, 30px); --key:clamp(54px,8vh,80px) }
+  #mic { width:100%; font-size:clamp(20px,3vh,28px) }
+  .calibration { flex:1; justify-content: space-between; gap:4px; font-size:clamp(16px,3vw,26px) }
+  .calibration b { font-size:1.36em }
+  #dial { margin-top: 42px }
+  .bezel { padding: 6px; border-radius:23px }
+  .screen { border-radius:18px; justify-content:space-evenly }
+  .indicators { top: 18px }
+  .readout { padding-bottom: 7cqw }
+  #note { font-size: 24cqw; width: 45cqw }
+  .pitch { margin-bottom:4cqw }
+  .numbers { font-size: 5.6cqw }
+  #scale { font-size:23px }
+}
+@media (max-aspect-ratio: 13/20) {
+  #note { font-size:30cqw; width:53cqw }
+  #scale { font-size:25px }
+  .numbers { font-size:6.3cqw }
+  .pitch i { width:5cqw; height:6.7cqw }
+  .indicators { font-size: clamp(16px,4.5cqw,23px) }
+}
+@media (min-aspect-ratio: 4/5) and (orientation:portrait) and (max-width:580px) {
+  #note { font-size:17cqw }
+  .readout { padding:0 0 3cqw }
+  .pitch { margin:0 }
+  #dial { margin-top:24px; width: min(100%, 60dvh); align-self:center }
+}
+@media (max-width: 370px), (max-height: 650px) {
+  main { gap: 12px; padding: max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)) }
+  header { gap: 10px }
+  strong { font-size:20px }
+  .controls { --key:48px; gap:14px }
+}
+@media (orientation:landscape) and (max-height: 762px), (pointer: coarse) and (orientation: landscape) {
+  main { grid-template-columns: minmax(0,1fr) 34%; grid-template-rows:auto 1fr; width:100%; min-height:100dvh; border:0; box-shadow:none; border-radius:0 }
+  body { padding:0 }
+  header { grid-column: 1/-1 }
+  .controls { display:grid; grid-template-columns: 1fr; align-content:center; gap:clamp(12px,4vh,32px); --key:clamp(44px,12vh,76px) }
+  .calibration { width:100%; justify-content:space-between; gap:3px; font-size:clamp(14px,2.1vw,21px) }
+  .calibration b { font-size:1.2em }
+  #mic,#tone { width:100%; font-size:clamp(16px,2.2vw,23px) }
+  .screen { align-items:center }
+  #dial { margin: 0; width:min(100%,141dvh) }
+  .readout { padding:0 0 2vh }
+  #note { font-size:min(18cqw,16vh); width:34cqw }
+  .pitch { margin:0 0 1vh }
+  .numbers { font-size:min(5cqw,5vh) }
+  .indicators { top:4%; font-size:clamp(12px,2.8cqw,18px) }
+  #scale { font-size:20px }
+}
+@media (orientation:landscape) and (max-height: 490px) {
+  main { gap:8px 16px; padding: max(6px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left)) }
+  .bezel { padding:5px }
+  .calibration span { display:none }
+  #dial { width: min(100%, 119dvh) }
+  .readout { padding:0 }
+  .controls { margin-top:0 }
+}
+@media (orientation:landscape) and (max-width:720px) {
+  .controls { --key:44px }
+  .calibration span { display:none }
+  .calibration { font-size:14px }
+}
+@media (orientation:landscape) and (max-height: 490px) {
+  .numbers { margin-bottom:1vh }
+}
+@media (max-height: 370px) {
+  .numbers { margin-bottom: 2vh }
+  #dial { width:min(100%,106dvh) }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #needle { transition:d 90ms linear }
+  #signal i { transition:opacity 180ms ease-out }
+  #signal i.on { transition-duration:60ms }
+}
+
+/* Keep both rows within reach when browser chrome shortens the viewport. */
+@media (orientation:portrait) and (min-aspect-ratio: 11/20) and (max-width:580px) {
+  main { gap:12px }
+  .controls { --key:clamp(46px,7.5dvh,64px); gap:14px }
+  .readout { padding-bottom: 4cqw }
+  .pitch { margin-bottom:2cqw }
+  #note { font-size:min(24cqw,13dvh) }
+  #dial { margin-top:36px }
+}
+@media (orientation:portrait) and (min-aspect-ratio: 7/10) and (max-width:580px) {
+  #dial { width:min(100%, 68dvh); align-self:center }
+  #note { font-size:min(20cqw,12dvh) }
+  .numbers { font-size:min(5.6cqw,4dvh) }
+}
+@media (orientation:portrait) and (max-height: 510px) {
+  main { gap:8px; padding-block: max(6px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-bottom)) }
+  .controls { gap:10px; --key:44px; margin:0 }
+  #dial { width:min(100%,58dvh); margin-top:25px; align-self:center }
+  #note { font-size:11dvh }
+  .readout { padding-bottom:6px }
+  .pitch { margin:0 }
+  .indicators { top:8px; font-size:13px }
+  .numbers { font-size:15px }
+}
+</style>
+</head>
+<body>
+  <main dir="ltr">
+    <header>
+      <svg class="fork" viewBox="0 0 32 36" aria-hidden="true"><path d="M9 3v12a7 7 0 0 0 14 0V3M16 22v10"/><circle cx="16" cy="32" r="1.6"/></svg>
+      <strong>webTuner</strong>
+      <small id="version"></small>
+      <label class="round">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M3 12h18"/></svg>
+        <select id="language" aria-label="Language"></select>
+      </label>
+      <button class="round" id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+    </header>
+    <section class="bezel">
+      <div class="screen" id="screen">
+        <div class="indicators">
+          <span id="status" role="status" dir="auto">Reference</span>
+          <div id="signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <svg id="dial" viewBox="0 0 660 246" aria-hidden="true">
+          <g id="scale"></g>
+          <g class="accidentals">
+            <path d="M54 203v37c24-13 10-29 0-15M593 215l21-5m-21 17 21-5M599 207v29m9-31v29"/>
+          </g>
+          <path id="needle" d="M328 217L329 56H331L332 217Z"/>
+          <g class="hub">
+            <circle cx="330" cy="216" r="18" fill="#2b322c"/>
+            <circle cx="330" cy="216" r="12" fill="#697068"/>
+            <circle cx="330" cy="217" r="11" fill="#373d36"/>
+            <circle cx="330" cy="216" r="4" fill="#1c231e"/>
+          </g>
+        </svg>
+        <div class="readout">
+          <div class="pitch">
+            <i aria-hidden="true"></i>
+            <div id="note">A<sub>4</sub></div>
+            <i aria-hidden="true"></i>
+          </div>
+          <div class="numbers"><span id="frequency">440.0 Hz</span><span id="cents"></span><span id="hint" dir="auto"></span></div>
+        </div>
+      </div>
+    </section>
+    <div class="controls">
+      <div class="calibration">
+        <button id="minus" aria-label="A4 −1 Hz">−</button>
+        <div><span>A4</span> <b id="reference">440</b> Hz</div>
+        <button id="plus" aria-label="A4 +1 Hz">+</button>
+      </div>
+      <button id="tone" aria-pressed="false" aria-label="Play A4">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9zM16 8q4 4 0 8m3-11q7 7 0 14"/></svg>
+      </button>
+      <button id="mic">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="2" width="7" height="13" rx="3.5"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4m-3 0h6"/></svg>
+        <span dir="auto">Start tuning</span>
+      </button>
+    </div>
+  </main>
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button class="round" id="close" aria-label="Close">×</button>
+    </form>
+    <p data-text="usage"></p>
+    <p data-text="privacy"></p>
+    <p data-text="sound"></p>
+    <footer>
+      <p data-text="author"></p>
+      <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+    </footer>
+  </dialog>
+<script>
+const RELEASE = 'v003';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "start": "Start tuning",
+    "stop": "Stop",
+    "play": "Play A4",
+    "idle": "Reference",
+    "playing": "Playing A4",
+    "pending": "Allow mic",
+    "listen": "Play a note",
+    "low": "Too low",
+    "high": "Too high",
+    "tuned": "In tune",
+    "denied": "Allow microphone access in your browser settings, then try again.",
+    "failed": "Check your microphone and try again.",
+    "unavailable": "Open in a browser with mic access over HTTPS or localhost.",
+    "audioError": "Check sound and try again.",
+    "usage": "Allow the mic and play one note at a time. Check the note and octave first. Raise the pitch on the left, lower it on the right. Center is in tune (±3 cents).",
+    "privacy": "Audio stays on your device and is never saved. Switching apps or locking the screen stops tuning.",
+    "sound": "Use − and + to set A4 (415–466 Hz). The speaker stops the mic and plays A4 for 3 seconds. Check volume and silent mode if you hear nothing.",
+    "visible": "Keep this screen visible",
+    "volume": "Check volume and silent mode"
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "start": "開始調音",
+    "stop": "停止",
+    "play": "播放 A4 基準音",
+    "idle": "基準音",
+    "playing": "播放 A4",
+    "pending": "請允許收音",
+    "listen": "請發出單音",
+    "low": "偏低",
+    "high": "偏高",
+    "tuned": "已調準",
+    "denied": "請在瀏覽器設定允許使用麥克風，再按「開始調音」。",
+    "failed": "請檢查麥克風是否可用，再試一次。",
+    "unavailable": "請用支援麥克風的瀏覽器，以 HTTPS 或 localhost 開啟。",
+    "audioError": "請檢查音訊設定後再試一次。",
+    "usage": "允許使用麥克風後，一次彈奏或唱一個音。先確認音名和八度。指針偏左就調高，偏右就調低，回到中央綠區（±3 音分）就調準了。",
+    "privacy": "聲音只在裝置上分析，不錄存、不上傳。切換 App 或鎖定螢幕會停止調音。",
+    "sound": "用 − 和 + 調整 A4（415–466 Hz）。按喇叭會停止收音，播放 3 秒基準音。聽不到時請檢查音量與靜音設定。",
+    "visible": "切換 App 或鎖屏會停止收音",
+    "volume": "無聲時請檢查音量與靜音"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "start": "开始调音",
+    "stop": "停止",
+    "play": "播放 A4 基准音",
+    "idle": "基准音",
+    "playing": "播放 A4",
+    "pending": "请允许录音",
+    "listen": "请发出单音",
+    "low": "偏低",
+    "high": "偏高",
+    "tuned": "已调准",
+    "denied": "请在浏览器设置中允许使用麦克风，然后重试。",
+    "failed": "请检查麦克风，然后重试。",
+    "unavailable": "请使用支持麦克风的浏览器，通过 HTTPS 或 localhost 打开。",
+    "audioError": "请检查音频设置，然后重试。",
+    "usage": "允许使用麦克风后，一次弹奏或唱一个音。先确认音名和八度。指针偏左就调高，偏右就调低，回到中央绿区（±3 音分）就调准了。",
+    "privacy": "声音仅在设备上分析，不保存、不上传。切换应用或锁屏会停止调音。",
+    "sound": "用 − 和 + 调整 A4（415–466 Hz）。按扬声器会停止收音，播放 3 秒基准音。听不到时请检查音量和静音设置。",
+    "visible": "切换应用或锁屏会停止收音",
+    "volume": "无声时请检查音量和静音"
+  },
+  "ja": {
+    "name": "日本語",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "start": "チューニング開始",
+    "stop": "停止",
+    "play": "A4 を鳴らす",
+    "idle": "基準音",
+    "playing": "A4 再生中",
+    "pending": "マイクを許可",
+    "listen": "単音を出す",
+    "low": "低い",
+    "high": "高い",
+    "tuned": "合っています",
+    "denied": "ブラウザでマイクの使用を許可して再試行してください。",
+    "failed": "マイクを確認して再試行してください。",
+    "unavailable": "マイク対応ブラウザで HTTPS または localhost から開いてください。",
+    "audioError": "音声設定を確認してください。",
+    "usage": "マイクを許可し、一音ずつ鳴らします。音名とオクターブを確認し、針が左なら音を上げ、右なら下げます。中央の緑（±3 セント）で合っています。",
+    "privacy": "音は端末内で処理し、保存も送信もしません。アプリの切り替えや画面ロックで停止します。",
+    "sound": "− と + で A4（415～466 Hz）を調整します。スピーカーを押すとマイクを止めて基準音を 3 秒鳴らします。音量と消音設定をご確認ください。",
+    "visible": "画面を開いたままにしてください",
+    "volume": "音量と消音設定を確認"
+  },
+  "ko": {
+    "name": "한국어",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "start": "튜닝 시작",
+    "stop": "정지",
+    "play": "A4 재생",
+    "idle": "기준음",
+    "playing": "A4 재생 중",
+    "pending": "마이크 허용",
+    "listen": "한 음씩 연주",
+    "low": "낮음",
+    "high": "높음",
+    "tuned": "정확함",
+    "denied": "브라우저에서 마이크를 허용한 후 다시 시도하세요.",
+    "failed": "마이크를 확인하고 다시 시도하세요.",
+    "unavailable": "마이크를 지원하는 브라우저에서 HTTPS 또는 localhost로 여세요.",
+    "audioError": "소리 설정을 확인하세요.",
+    "usage": "마이크를 허용하고 한 음씩 연주하세요. 음이름과 옥타브를 확인하세요. 바늘이 왼쪽이면 높이고 오른쪽이면 낮추세요. 가운데 녹색 영역(±3센트)이 정확합니다.",
+    "privacy": "소리는 기기에서만 처리하며 저장하거나 전송하지 않습니다. 앱 전환이나 화면 잠금 시 중지됩니다.",
+    "sound": "− 및 + 로 A4(415~466 Hz)를 조절하세요. 스피커를 누르면 마이크가 꺼지고 기준음이 3초간 재생됩니다. 볼륨과 무음 설정을 확인하세요.",
+    "visible": "화면을 켜 둔 채로 사용하세요",
+    "volume": "볼륨과 무음 설정을 확인하세요"
+  },
+  "es": {
+    "name": "Español",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "start": "Afinar",
+    "stop": "Detener",
+    "play": "Escuchar A4",
+    "idle": "Referencia",
+    "playing": "Suena A4",
+    "pending": "Permite el micro",
+    "listen": "Toca una nota",
+    "low": "Grave",
+    "high": "Aguda",
+    "tuned": "Afinada",
+    "denied": "Permite el acceso al micrófono en el navegador y vuelve a intentarlo.",
+    "failed": "Comprueba el micrófono e inténtalo de nuevo.",
+    "unavailable": "Usa un navegador con micrófono en HTTPS o localhost.",
+    "audioError": "Comprueba el sonido.",
+    "usage": "Permite el micrófono y toca una nota a la vez. Verifica la nota y la octava. Si la aguja está a la izquierda, sube el tono. A la derecha, bájalo. El centro indica afinación (±3 cents).",
+    "privacy": "El audio se procesa en el dispositivo sin guardarse ni enviarse. Al cambiar de aplicación o bloquear la pantalla, el afinador se detiene.",
+    "sound": "Ajusta A4 con − y + (415–466 Hz). El altavoz detiene el micrófono y reproduce A4 durante 3 segundos. Comprueba el volumen y el modo silencioso.",
+    "visible": "Mantén la pantalla activa",
+    "volume": "Revisa el volumen y el modo silencio"
+  },
+  "pt": {
+    "name": "Português",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "start": "Afinar",
+    "stop": "Parar",
+    "play": "Ouvir A4",
+    "idle": "Referência",
+    "playing": "Tocando A4",
+    "pending": "Permita o mic.",
+    "listen": "Toque uma nota",
+    "low": "Grave",
+    "high": "Aguda",
+    "tuned": "Afinada",
+    "denied": "Permita o acesso ao microfone no navegador e tente novamente.",
+    "failed": "Verifique o microfone e tente novamente.",
+    "unavailable": "Use um navegador com microfone em HTTPS ou localhost.",
+    "audioError": "Verifique o som.",
+    "usage": "Permita o uso do microfone e toque uma nota por vez. Confira a nota e a oitava. Se a agulha estiver à esquerda, suba o tom. À direita, abaixe. O centro indica afinação (±3 cents).",
+    "privacy": "O áudio é processado no aparelho, sem ser salvo ou enviado. Trocar de aplicativo ou bloquear a tela interrompe a afinação.",
+    "sound": "Ajuste A4 com − e + (415–466 Hz). O alto-falante desliga o microfone e toca A4 por 3 segundos. Confira o volume e o modo silencioso.",
+    "visible": "Mantenha a tela aberta",
+    "volume": "Confira o volume e o modo silencioso"
+  },
+  "fr": {
+    "name": "Français",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "start": "Accorder",
+    "stop": "Arrêter",
+    "play": "Écouter A4",
+    "idle": "Référence",
+    "playing": "Écoute A4",
+    "pending": "Autoriser le micro",
+    "listen": "Jouez une note",
+    "low": "Trop bas",
+    "high": "Trop haut",
+    "tuned": "Juste",
+    "denied": "Autorisez le micro dans le navigateur et réessayez.",
+    "failed": "Vérifiez le micro et réessayez.",
+    "unavailable": "Ouvrez la page via HTTPS ou localhost dans un navigateur compatible avec le micro.",
+    "audioError": "Vérifiez le son.",
+    "usage": "Autorisez le micro et jouez une note à la fois. Vérifiez la note et l’octave. Montez si l’aiguille est à gauche, descendez si elle est à droite. Au centre, la note est juste (±3 cents).",
+    "privacy": "Le son reste sur votre appareil sans être enregistré. Changer d’application ou verrouiller l’écran arrête l’accordeur.",
+    "sound": "Réglez A4 avec − et + (415–466 Hz). Le haut-parleur coupe le micro et joue A4 pendant 3 secondes. Vérifiez le volume et le mode silencieux.",
+    "visible": "Gardez cet écran ouvert",
+    "volume": "Vérifiez le volume et le mode silencieux"
+  },
+  "de": {
+    "name": "Deutsch",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "start": "Stimmen",
+    "stop": "Stopp",
+    "play": "A4 abspielen",
+    "idle": "Referenz",
+    "playing": "A4 läuft",
+    "pending": "Mikro erlauben",
+    "listen": "Ton spielen",
+    "low": "Zu tief",
+    "high": "Zu hoch",
+    "tuned": "Gestimmt",
+    "denied": "Erlaube den Mikrofonzugriff im Browser und versuche es erneut.",
+    "failed": "Prüfe das Mikrofon und versuche es erneut.",
+    "unavailable": "Öffne die Seite über HTTPS oder localhost in einem Browser mit Mikrofonzugriff.",
+    "audioError": "Prüfe die Toneinstellungen.",
+    "usage": "Erlaube das Mikrofon und spiele einzelne Töne. Prüfe Ton und Oktave. Zeiger links bedeutet höher stimmen, rechts tiefer. In der Mitte stimmt der Ton (±3 Cent).",
+    "privacy": "Der Ton wird nur lokal verarbeitet und nie gespeichert. App-Wechsel und Bildschirmsperre stoppen die Messung.",
+    "sound": "Mit − und + stellst du A4 ein (415–466 Hz). Der Lautsprecher schaltet das Mikrofon aus und spielt A4 für 3 Sekunden. Prüfe Lautstärke und Stummschaltung.",
+    "visible": "Bildschirm geöffnet lassen",
+    "volume": "Lautstärke und Stummschaltung prüfen"
+  },
+  "it": {
+    "name": "Italiano",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "start": "Accorda",
+    "stop": "Ferma",
+    "play": "Ascolta A4",
+    "idle": "Riferimento",
+    "playing": "Suona A4",
+    "pending": "Consenti mic.",
+    "listen": "Suona una nota",
+    "low": "Bassa",
+    "high": "Alta",
+    "tuned": "Accordata",
+    "denied": "Consenti il microfono nel browser e riprova.",
+    "failed": "Controlla il microfono e riprova.",
+    "unavailable": "Apri in un browser con accesso al microfono tramite HTTPS o localhost.",
+    "audioError": "Controlla l’audio.",
+    "usage": "Consenti il microfono e suona una nota alla volta. Verifica nota e ottava. Se la lancetta va a sinistra, alza il tono. A destra, abbassalo. Al centro sei in tono (±3 cent).",
+    "privacy": "L’audio resta sul dispositivo e non viene salvato. Cambiare app o bloccare lo schermo interrompe l’accordatura.",
+    "sound": "Regola A4 con − e + (415–466 Hz). L’altoparlante disattiva il microfono e riproduce A4 per 3 secondi. Controlla volume e modalità silenziosa.",
+    "visible": "Tieni aperta questa schermata",
+    "volume": "Controlla volume e modalità silenziosa"
+  },
+  "ru": {
+    "name": "Русский",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "start": "Настроить",
+    "stop": "Стоп",
+    "play": "Слушать A4",
+    "idle": "Эталон",
+    "playing": "Звучит A4",
+    "pending": "Дайте доступ",
+    "listen": "Сыграйте ноту",
+    "low": "Ниже",
+    "high": "Выше",
+    "tuned": "Точно",
+    "denied": "Разрешите доступ к микрофону в браузере и повторите попытку.",
+    "failed": "Проверьте микрофон и повторите попытку.",
+    "unavailable": "Откройте через HTTPS или localhost в браузере с доступом к микрофону.",
+    "audioError": "Проверьте настройки звука.",
+    "usage": "Разрешите микрофон и играйте по одной ноте. Проверьте ноту и октаву. Если стрелка слева, повысьте тон, если справа, понизьте. Центр означает точную настройку (±3 цента).",
+    "privacy": "Звук обрабатывается на устройстве и не сохраняется. Смена приложения и блокировка экрана останавливают тюнер.",
+    "sound": "Кнопки − и + меняют A4 (415–466 Гц). Динамик отключает микрофон и играет A4 три секунды. Проверьте громкость и беззвучный режим.",
+    "visible": "Не закрывайте этот экран",
+    "volume": "Проверьте громкость и режим звука"
+  },
+  "tr": {
+    "name": "Türkçe",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "start": "Akort et",
+    "stop": "Durdur",
+    "play": "A4 çal",
+    "idle": "Referans",
+    "playing": "A4 çalıyor",
+    "pending": "İzin verin",
+    "listen": "Tek nota çalın",
+    "low": "Pes",
+    "high": "Tiz",
+    "tuned": "Tam",
+    "denied": "Tarayıcıda mikrofona izin verip tekrar deneyin.",
+    "failed": "Mikrofonu kontrol edip tekrar deneyin.",
+    "unavailable": "Mikrofon destekli bir tarayıcıda HTTPS veya localhost üzerinden açın.",
+    "audioError": "Ses ayarlarını kontrol edin.",
+    "usage": "Mikrofona izin verip tek tek nota çalın. Nota ve oktavı kontrol edin. İbre soldaysa sesi tizleştirin, sağdaysa pesleştirin. Ortada akort doğrudur (±3 sent).",
+    "privacy": "Ses cihazda işlenir, kaydedilmez ve gönderilmez. Uygulama değişince veya ekran kilitlenince akort durur.",
+    "sound": "− ve + ile A4’ü ayarlayın (415–466 Hz). Hoparlör mikrofonu kapatıp 3 saniye A4 çalar. Ses düzeyini ve sessiz modu kontrol edin.",
+    "visible": "Bu ekranı açık tutun",
+    "volume": "Ses düzeyini ve sessiz modu kontrol edin"
+  },
+  "ar": {
+    "name": "العربية",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "start": "ابدأ الضبط",
+    "stop": "إيقاف",
+    "play": "سماع A4",
+    "idle": "النغمة المرجعية",
+    "playing": "تشغيل A4",
+    "pending": "اسمح بالميكروفون",
+    "listen": "اعزف نغمة",
+    "low": "منخفضة",
+    "high": "مرتفعة",
+    "tuned": "مضبوطة",
+    "denied": "اسمح بالميكروفون في إعدادات المتصفح ثم أعد المحاولة.",
+    "failed": "تحقق من الميكروفون ثم أعد المحاولة.",
+    "unavailable": "افتح الصفحة عبر HTTPS أو localhost في متصفح يدعم الميكروفون.",
+    "audioError": "تحقق من إعدادات الصوت.",
+    "usage": "اسمح باستخدام الميكروفون واعزف نغمة واحدة في كل مرة. تحقق من النغمة والأوكتاف. ارفع النغمة إذا كان المؤشر إلى اليسار واخفضها إذا كان إلى اليمين. الوسط يعني ضبطًا صحيحًا (±٣ سنتات).",
+    "privacy": "تتم معالجة الصوت على الجهاز دون حفظه أو إرساله. يتوقف الضبط عند تبديل التطبيق أو قفل الشاشة.",
+    "sound": "اضبط A4 باستخدام − و + (415–466 هرتز). يوقف زر السماعة الميكروفون ويشغل A4 لمدة ٣ ثوانٍ. تحقق من مستوى الصوت والوضع الصامت.",
+    "visible": "أبقِ هذه الشاشة مفتوحة",
+    "volume": "تحقق من مستوى الصوت والوضع الصامت"
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "start": "ट्यून करें",
+    "stop": "रोकें",
+    "play": "A4 सुनें",
+    "idle": "मानक स्वर",
+    "playing": "A4 बज रहा है",
+    "pending": "अनुमति दें",
+    "listen": "एक स्वर बजाएँ",
+    "low": "नीचा",
+    "high": "ऊँचा",
+    "tuned": "सही सुर",
+    "denied": "ब्राउज़र में माइक्रोफ़ोन की अनुमति देकर फिर कोशिश करें।",
+    "failed": "माइक्रोफ़ोन जाँचें और फिर कोशिश करें।",
+    "unavailable": "माइक्रोफ़ोन वाले ब्राउज़र में HTTPS या localhost से खोलें।",
+    "audioError": "ध्वनि की सेटिंग जाँचें।",
+    "usage": "माइक्रोफ़ोन की अनुमति दें और एक बार में एक स्वर बजाएँ। स्वर और सप्तक जाँचें। सुई बाईं ओर हो तो सुर ऊँचा करें, दाईं ओर हो तो नीचा करें। बीच में सुर सही है (±3 सेंट)।",
+    "privacy": "ध्वनि आपके डिवाइस पर ही जाँची जाती है और सहेजी या भेजी नहीं जाती। ऐप बदलने या स्क्रीन लॉक करने से ट्यूनिंग रुक जाती है।",
+    "sound": "− और + से A4 सेट करें (415–466 Hz)। स्पीकर माइक्रोफ़ोन बंद करके 3 सेकंड तक A4 बजाता है। वॉल्यूम और साइलेंट मोड जाँचें।",
+    "visible": "यह स्क्रीन खुली रखें",
+    "volume": "वॉल्यूम और साइलेंट मोड जाँचें"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "start": "সুর মেলান",
+    "stop": "থামুন",
+    "play": "A4 শুনুন",
+    "idle": "আদর্শ সুর",
+    "playing": "A4 বাজছে",
+    "pending": "অনুমতি দিন",
+    "listen": "একটি সুর বাজান",
+    "low": "নিচু",
+    "high": "উঁচু",
+    "tuned": "সুর ঠিক",
+    "denied": "ব্রাউজারে মাইক্রোফোনের অনুমতি দিয়ে আবার চেষ্টা করুন।",
+    "failed": "মাইক্রোফোন পরীক্ষা করে আবার চেষ্টা করুন।",
+    "unavailable": "মাইক্রোফোন সমর্থিত ব্রাউজারে HTTPS বা localhost দিয়ে খুলুন।",
+    "audioError": "শব্দের সেটিংস দেখুন।",
+    "usage": "মাইক্রোফোনের অনুমতি দিন এবং একবারে একটি স্বর বাজান। স্বর ও সপ্তক দেখুন। কাঁটা বামে গেলে সুর চড়ান, ডানে গেলে নামান। মাঝে সুর ঠিক (±৩ সেন্ট)।",
+    "privacy": "শব্দ কেবল যন্ত্রেই বিশ্লেষণ করা হয়, সংরক্ষণ বা পাঠানো হয় না। অ্যাপ বদলালে বা পর্দা লক করলে টিউনিং থামে।",
+    "sound": "− ও + দিয়ে A4 ঠিক করুন (415–466 Hz)। স্পিকার মাইক্রোফোন বন্ধ করে ৩ সেকেন্ড A4 বাজায়। ভলিউম ও সাইলেন্ট মোড দেখুন।",
+    "visible": "এই পর্দা খোলা রাখুন",
+    "volume": "ভলিউম ও সাইলেন্ট মোড দেখুন"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "start": "Mulai setel",
+    "stop": "Berhenti",
+    "play": "Putar A4",
+    "idle": "Acuan",
+    "playing": "Memutar A4",
+    "pending": "Izinkan mikrofon",
+    "listen": "Mainkan nada",
+    "low": "Rendah",
+    "high": "Tinggi",
+    "tuned": "Pas",
+    "denied": "Izinkan mikrofon di browser lalu coba lagi.",
+    "failed": "Periksa mikrofon dan coba lagi.",
+    "unavailable": "Buka melalui HTTPS atau localhost di browser yang mendukung mikrofon.",
+    "audioError": "Periksa pengaturan suara.",
+    "usage": "Izinkan mikrofon dan mainkan satu nada setiap kali. Periksa nada dan oktaf. Naikkan jika jarum di kiri, turunkan jika di kanan. Tengah menandakan nada pas (±3 sen).",
+    "privacy": "Audio diproses di perangkat tanpa disimpan atau dikirim. Berganti aplikasi atau mengunci layar menghentikan penyetelan.",
+    "sound": "Atur A4 dengan − dan + (415–466 Hz). Speaker mematikan mikrofon lalu memutar A4 selama 3 detik. Periksa volume dan mode senyap.",
+    "visible": "Biarkan layar ini terbuka",
+    "volume": "Periksa volume dan mode senyap"
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "start": "Lên dây",
+    "stop": "Dừng",
+    "play": "Phát A4",
+    "idle": "Âm chuẩn",
+    "playing": "Đang phát A4",
+    "pending": "Cho phép mic",
+    "listen": "Chơi một nốt",
+    "low": "Thấp",
+    "high": "Cao",
+    "tuned": "Đúng cao độ",
+    "denied": "Cho phép dùng micrô trong trình duyệt rồi thử lại.",
+    "failed": "Kiểm tra micrô rồi thử lại.",
+    "unavailable": "Mở qua HTTPS hoặc localhost trong trình duyệt có hỗ trợ micrô.",
+    "audioError": "Kiểm tra cài đặt âm thanh.",
+    "usage": "Cho phép dùng micrô và chơi từng nốt. Kiểm tra tên nốt và quãng tám. Kim lệch trái thì nâng cao độ, lệch phải thì hạ xuống. Ở giữa là đúng (±3 cent).",
+    "privacy": "Âm thanh chỉ được xử lý trên thiết bị, không lưu hay gửi đi. Chuyển ứng dụng hoặc khóa màn hình sẽ dừng lên dây.",
+    "sound": "Chỉnh A4 bằng − và + (415–466 Hz). Nút loa tắt micrô rồi phát A4 trong 3 giây. Kiểm tra âm lượng và chế độ im lặng.",
+    "visible": "Giữ màn hình này mở",
+    "volume": "Kiểm tra âm lượng và chế độ im lặng"
+  },
+  "th": {
+    "name": "ไทย",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "start": "เริ่มตั้งเสียง",
+    "stop": "หยุด",
+    "play": "เล่น A4",
+    "idle": "เสียงอ้างอิง",
+    "playing": "กำลังเล่น A4",
+    "pending": "อนุญาตไมค์",
+    "listen": "เล่นทีละโน้ต",
+    "low": "ต่ำไป",
+    "high": "สูงไป",
+    "tuned": "ตรงแล้ว",
+    "denied": "อนุญาตให้ใช้ไมโครโฟนในเบราว์เซอร์แล้วลองอีกครั้ง",
+    "failed": "ตรวจสอบไมโครโฟนแล้วลองอีกครั้ง",
+    "unavailable": "เปิดผ่าน HTTPS หรือ localhost ในเบราว์เซอร์ที่รองรับไมโครโฟน",
+    "audioError": "ตรวจสอบการตั้งค่าเสียง",
+    "usage": "อนุญาตให้ใช้ไมโครโฟนแล้วเล่นทีละโน้ต ตรวจสอบชื่อโน้ตและอ็อกเทฟ ถ้าเข็มชี้ซ้ายให้ปรับสูงขึ้น ถ้าชี้ขวาให้ปรับต่ำลง ตรงกลางคือเสียงตรง (±3 เซนต์)",
+    "privacy": "เสียงประมวลผลบนอุปกรณ์เท่านั้น ไม่มีการบันทึกหรือส่งออก การเปลี่ยนแอปหรือล็อกหน้าจอจะหยุดการตั้งเสียง",
+    "sound": "ใช้ − และ + ปรับ A4 (415–466 Hz) ปุ่มลำโพงจะปิดไมโครโฟนแล้วเล่น A4 นาน 3 วินาที ตรวจสอบระดับเสียงและโหมดปิดเสียง",
+    "visible": "เปิดหน้าจอนี้ไว้",
+    "volume": "ตรวจสอบระดับเสียงและโหมดปิดเสียง"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Find the period of the latest sound. Compare the same 48 ms of recent
+// samples against earlier copies, leaving room for the lowest note.
+function createDetector(rate, size) {
+  const shortest = Math.floor(rate / 2400); // Also catch pitches just above the display range.
+  const longest = Math.ceil(rate / 30);
+  const start = Math.max(longest + 1, size - Math.round(rate * 0.048));
+  const stride = Math.max(1, Math.floor(rate / 12000));
+  const width = Math.max(1, Math.round(rate / 6500));
+  const score = new Float64Array(longest + 2);
+  const samples = new Float32Array(size);
+  return input => {
+    // Remove DC and reduce high-frequency noise before subsampling.
+    let sum = 0;
+    for (let i = 0; i < size; i++) sum += input[i];
+    const mean = sum / size;
+    let windowSum = 0;
+    for (let i = 0; i < size; i++) {
+      windowSum += input[i];
+      if (i >= width) windowSum -= input[i - width];
+      samples[i] = windowSum / Math.min(i + 1, width) - mean;
+    }
+    let power = 0;
+    for (let i = start; i < size; i += stride) power += samples[i] ** 2;
+    const rms = Math.sqrt(power * stride / (size - start));
+    if (rms < 0.003) return { rms };
+
+    let best = 0, loss = 0.19, limit = longest + 1;
+    for (let lag = shortest - 1; lag <= limit; lag++) {
+      let diff = 0, delayed = 0;
+      for (let i = start; i < size; i += stride) {
+        const y = samples[i - lag];
+        diff += (samples[i] - y) ** 2;
+        delayed += y * y;
+      }
+      score[lag] = diff / (power + delayed);
+      const k = lag - 1;
+      if (k < shortest || score[k] >= score[k - 1] || score[k] > score[lag]) continue;
+      // Compare interpolated minima. A strong overtone may fit first, but a
+      // longer period must fit substantially better to justify an octave jump.
+      const a = score[k - 1], b = score[k], c = score[k + 1];
+      const offset = (a - c) / (2 * (a + c - 2 * b));
+      const error = b - 0.25 * (a - c) * offset;
+      if (error >= loss) continue;
+      best = k + offset;
+      loss = error * 0.72 - 0.009;
+      if (loss <= 0) break;
+      // Allow for a slightly sharp third harmonic.
+      limit = Math.min(limit, Math.ceil(3.2 * k));
+    }
+    if (!best) return { rms };
+    const frequency = rate / best;
+    return frequency >= 30 && frequency <= 1400 ? { frequency, rms } : { rms };
+  };
+}
+
+function createTracker() {
+  const recent = [];
+  let pitch, lastSample = -Infinity, lastGood = -Infinity;
+  return (frequency, time) => {
+    if (time - lastSample > 100) recent.length = 0;
+    if (time - lastGood > 420) pitch = undefined;
+    if (!frequency) return pitch;
+    lastSample = time;
+    recent.push(frequency);
+    if (recent.length > 3) recent.shift();
+    if (recent.length < 3) return pitch;
+    const median = [...recent].sort((a, b) => a - b)[1];
+    const delta = pitch ? 1200 * Math.log2(median / pitch) : Infinity;
+    if (Math.abs(delta) >= 42) {
+      // Attack noise and fading overtones can give unrelated estimates.
+      // Confirm a new pitch with consecutive, closely spaced observations.
+      const start = pitch ? 1 : 0;
+      for (let i = start; i < 3; i++) {
+        if (Math.abs(1200 * Math.log2(recent[i] / median)) > 35) return pitch;
+      }
+      pitch = median;
+    } else {
+      // Resist wobble, but follow a large correction or three agreeing samples.
+      const steady = recent.every(hz => Math.abs(1200 * Math.log2(hz / median)) < 0.75);
+      const gain = Math.abs(delta) >= 10 ? 0.70 : steady ? 0.56 : 0.15;
+      pitch *= 2 ** (delta * gain / 1200);
+    }
+    lastGood = time;
+    return pitch;
+  };
+}
+
+function exactCents(frequency, reference) {
+  return 6900 + 1200 * Math.log2(frequency / reference);
+}
+
+function identify(frequency, reference) {
+  const exact = exactCents(frequency, reference);
+  const midi = Math.round(exact / 100);
+  const cents = Math.round(exact - midi * 100);
+  return {
+    midi,
+    note: ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][midi % 12],
+    octave: Math.floor(midi / 12) - 1,
+    cents,
+    state: cents < -3 ? 'low' : cents > 3 ? 'high' : 'tuned'
+  };
+}
+
+// At the midpoint between notes a tiny fluctuation can move the needle
+// across the entire scale. Confirm a near-edge crossing before switching.
+function createNoteReader() {
+  let current, calibration, crossedAt, pendingAt;
+  return (frequency, reference, time) => {
+    const next = frequency ? identify(frequency, reference) : null;
+    if (next && current && calibration === reference) {
+      const direction = next.midi - current.midi;
+      if (Math.abs(direction) === 1 && direction * next.cents <= -47) {
+        pendingAt = undefined;
+        crossedAt ??= time;
+        if (time - crossedAt < 160) {
+          return { ...current, cents: direction * 50, state: direction > 0 ? 'high' : 'low' };
+        }
+      } else {
+        crossedAt = undefined;
+      }
+      // Keep the pointer, integer cents and tuning lights together at a
+      // rounding boundary. A real change always gets through after 120 ms.
+      const step = Math.abs(next.cents - current.cents);
+      if (!direction && (step === 1 || (step === 2 && next.state !== current.state))) {
+        // Only wait within 0.3 cent of the rounding threshold.
+        const distance = Math.abs(exactCents(frequency, reference) - (current.midi * 100 + current.cents));
+        pendingAt ??= time;
+        if (time - pendingAt < 120 && distance < step - 0.2) return current;
+      }
+    }
+    crossedAt = pendingAt = undefined;
+    calibration = reference;
+    current = next;
+    return next;
+  };
+}
+
+if (typeof module !== 'undefined') module.exports = { createDetector, createTracker, identify, createNoteReader };
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'webTuner.language';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const mic = el('mic'), speaker = el('tone');
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+let reference = 440;
+try {
+  choice ||= matchLanguage(localStorage.getItem('archive:webTuner:v003:' + storageKey));
+  const saved = Number(localStorage.getItem('archive:webTuner:v003:' + 'webTuner.a4'));
+  if (Number.isInteger(saved) && saved >= 415 && saved <= 466) reference = saved;
+} catch {}
+let t, session, tone, frequency, error;
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
+
+function translate() {
+  const code = choice || detectLanguage(navigator.languages, navigator.language);
+  t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
+  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  render();
+}
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:webTuner:v003:' + storageKey, choice);
+    else localStorage.removeItem('archive:webTuner:v003:' + storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null,'',url);
+  }
+  translate();
+};
+window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+// Both the needle and ticks use the same circular scale, in cents.
+const tall = matchMedia('(max-aspect-ratio: 13/20)');
+function point(cents, radius) {
+  if (tall.matches) {
+    const angle = cents * Math.PI / 135;
+    return [330 + Math.sin(angle) * (radius-66), 346 - Math.cos(angle) * (radius-66)];
+  }
+  const angle = cents * Math.PI / 187.5;
+  return [330 + Math.sin(angle) * radius, 412 - Math.cos(angle) * radius];
+}
+function mark(type, attrs, text = '') {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', type);
+  for (const [key,value] of Object.entries(attrs)) node.setAttribute(key,value);
+  node.textContent = text;
+  el('scale').append(node);
+}
+function arc(radius, limit, color, width) {
+  const r = tall.matches ? radius - 66 : radius;
+  mark('path',{d:'M'+point(-limit,radius)+' A'+r+' '+r+' 0 0 1 '+point(limit,radius),
+    fill:'none',stroke:color,'stroke-width':width,'stroke-linecap':'butt'});
+}
+function drawScale() {
+  el('scale').replaceChildren();
+  el('dial').setAttribute('viewBox',tall.matches ? '0 0 660 377' : '0 0 660 246');
+  for (const item of document.querySelectorAll('.hub,.accidentals')) {
+    item.setAttribute('transform', tall.matches ? 'translate(0,130)' : 'translate(0,0)');
+  }
+  arc(332,50,'currentColor',2);
+  arc(347,3,'#5d966f',30);
+  for (let c = -50; c <= 50; c++) {
+    const major = c%10 === 0;
+    const [x1,y1] = point(c,332);
+    const [x2,y2] = point(c,major ? 362 : c%5===0 ? 354 : 344);
+    mark('line',{x1,y1,x2,y2,stroke:'currentColor','stroke-width':major?3.5:c%5===0?2.5:1.5});
+    if (major) {
+      const [x,y] = point(c,383);
+      mark('text',{x,y:y+7}, c > 0 ? '+'+c : String(c).replace('-','−'));
+    }
+  }
+}
+drawScale();
+tall.addEventListener('change', () => {
+  // Move the needle with its pivot, without animating between coordinate systems.
+  drawScale();
+  render(true);
+});
+
+function setText(node, value) {
+  if (node.textContent !== value) node.textContent = value;
+}
+function render(reposition = false) {
+  const reading = session?.reading;
+  const state = error ? 'error' : session ? reading?.state || (session.stream ? 'listen' : 'pending')
+    : tone ? 'playing' : 'idle';
+  const screen = el('screen');
+  if (screen.dataset.state !== state) screen.dataset.state = state;
+  setText(el('status'), t[error || state]);
+  setText(el('hint'), t[tone ? 'volume' : 'visible']);
+  setText(mic.querySelector('span'), t[session ? 'stop' : 'start']);
+  mic.setAttribute('aria-pressed', Boolean(session));
+  speaker.setAttribute('aria-pressed', Boolean(tone));
+  speaker.title = t[tone ? 'stop' : 'play'];
+  speaker.setAttribute('aria-label',speaker.title);
+  setText(el('reference'), String(reference));
+  el('minus').disabled = reference <= 415;
+  el('plus').disabled = reference >= 466;
+  const waiting = session && !reading;
+  const {note, octave, cents} = reading || {note:'A',octave:4,cents:0};
+  const label = waiting ? '–' : note+octave;
+  if (el('note').textContent !== label) {
+    // A different note has a new zero. Do not sweep through the green zone.
+    reposition = true;
+    el('note').textContent = label[0];
+    if (!waiting) {
+      if (note.length > 1) el('note').append(Object.assign(document.createElement('sup'), {textContent:'♯'}));
+      el('note').append(Object.assign(document.createElement('sub'), {textContent:octave}));
+    }
+  }
+  setText(el('frequency'),waiting ? '— Hz' : (frequency || reference).toFixed(1)+' Hz');
+  setText(el('cents'),reading ? (cents > 0 ? '+' : '') + cents + ' ¢' : '');
+  const [x,y] = point(cents,362);
+  const pivot = tall.matches ? 346 : 216;
+  const angle = Math.atan2(x-330,pivot-y);
+  const dx = Math.cos(angle), dy = Math.sin(angle);
+  const needle = el('needle');
+  if (reposition) needle.style.transition = 'none';
+  needle.setAttribute('d',`M${330-2*dx} ${pivot-2*dy}L${x-dx} ${y-dy}L${x+dx} ${y+dy}L${330+2*dx} ${pivot+2*dy}Z`);
+  if (reposition) {
+    needle.getBoundingClientRect();
+    needle.style.transition = '';
+  }
+}
+
+function calibrate(delta) {
+  reference = Math.min(466,Math.max(415,reference+delta));
+  try { localStorage.setItem('archive:webTuner:v003:' + 'webTuner.a4',reference); } catch {}
+  if (tone) tone.osc.frequency.value = reference;
+  if (session) session.reading = session.readNote(frequency, reference, performance.now());
+  render();
+}
+el('minus').onclick = () => calibrate(-1);
+el('plus').onclick = () => calibrate(1);
+
+const AudioEngine = window.AudioContext || window.webkitAudioContext;
+function closeAudio(ctx) {
+  if (ctx && ctx.state !== 'closed') ctx.close().catch(()=>{});
+}
+function stop(reason) {
+  const active = session;
+  session = undefined;
+  frequency = undefined;
+  error = reason;
+  if (active) {
+    clearInterval(active.timer);
+    active.stream?.getTracks().forEach(track => track.stop());
+    closeAudio(active.ctx);
+  }
+  if (tone) {
+    clearTimeout(tone.timer);
+    closeAudio(tone.ctx);
+    tone = undefined;
+  }
+  for (const bar of el('signal').children) bar.classList.remove('on');
+  render();
+}
+
+mic.onclick = async () => {
+  if (session) return stop();
+  stop();
+  if (!navigator.mediaDevices?.getUserMedia || !AudioEngine) return stop('unavailable');
+  const active = session = {readNote: createNoteReader()};
+  render();
+  try {
+    const ctx = active.ctx = new AudioEngine();
+    // Resume inside the tap, before the permission prompt. A late grant must
+    // never reopen the mic after cancellation or after leaving the page.
+    ctx.resume().catch(() => { if (active === session) stop('failed'); });
+    const stream = await navigator.mediaDevices.getUserMedia({audio:{
+      echoCancellation:false, noiseSuppression:false, autoGainControl:false, channelCount:1
+    }});
+    if (session !== active) return stream.getTracks().forEach(track=>track.stop());
+    active.stream = stream;
+    stream.getAudioTracks()[0].onended = () => { if (session === active) stop('failed'); };
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 2 ** Math.ceil(Math.log2(ctx.sampleRate * 0.08));
+    const samples = new Float32Array(analyser.fftSize);
+    const input = active.input = ctx.createMediaStreamSource(stream);
+    input.connect(analyser);
+    const detect = createDetector(ctx.sampleRate, samples.length);
+    const update = createTracker();
+    render();
+    active.timer = setInterval(() => {
+      if (active !== session) return;
+      analyser.getFloatTimeDomainData(samples);
+      const result = detect(samples);
+      const level = Math.max(0,Math.ceil(Math.log2(result.rms / 0.003)));
+      Array.from(el('signal').children).forEach((bar,i) => bar.classList.toggle('on',i < level));
+      const time = performance.now();
+      frequency = update(result.frequency, time);
+      const reading = active.readNote(frequency, reference, time);
+      // Show corrections immediately. Limit changes to the last Hz digit
+      // while the needle is steady, including the final update after settling.
+      const value = frequency?.toFixed(1);
+      if (reading?.midi !== active.reading?.midi || reading?.cents !== active.reading?.cents ||
+          (value !== active.shownHz && time - active.shownAt >= 160)) {
+        active.shownAt = time;
+        active.shownHz = value;
+        active.reading = reading;
+        render();
+      }
+    }, 40);
+  } catch (err) {
+    if (active === session) stop(err.name === 'NotAllowedError' ? 'denied' : 'failed');
+  }
+};
+
+speaker.onclick = async () => {
+  if (tone) return stop();
+  stop();
+  const active = tone = {};
+  try {
+    const ctx = active.ctx = new AudioEngine();
+    const osc = active.osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.frequency.value = reference;
+    osc.connect(gain).connect(ctx.destination);
+    gain.gain.setValueAtTime(0,ctx.currentTime);
+    gain.gain.linearRampToValueAtTime(0.12,ctx.currentTime+0.03);
+    gain.gain.setValueAtTime(0.12,ctx.currentTime+2.85);
+    gain.gain.linearRampToValueAtTime(0,ctx.currentTime+3);
+    osc.start();
+    active.timer = setTimeout(() => { if (tone===active) stop(); },3050);
+    render();
+    await ctx.resume();
+  } catch {
+    if (tone === active) stop('audioError');
+  }
+};
+document.addEventListener('visibilitychange',()=>{ if (document.hidden) stop(); });
+window.addEventListener('pagehide',()=>stop());
+translate();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'webTuner-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
