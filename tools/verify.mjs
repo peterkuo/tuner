@@ -67,7 +67,7 @@ test('cache and home screen assets are local', () => {
 });
 
 test('Canonical homepage, alternate languages and sitemap agree', () => {
-  const site = 'https://peterkuo.github.io/webTuner/';
+  const site = 'https://peterkuo.github.io/tuner/';
   const html = read('index.html');
   const urls = [['x-default',site],...Object.keys(messages).map(lang=>[lang,site+'?lang='+lang])];
   assert.ok(html.includes('<link rel="canonical" href="'+site+'">'));
@@ -163,7 +163,7 @@ test('browser launches advance independently from installed windows, including o
 });
 
 test('one public GoatCounter visit, isolated from private URLs and offline use', () => {
-  const entry = 'https://peterkuo.github.io/webTuner/';
+  const entry = 'https://peterkuo.github.io/tuner/';
   const code = read('site.js').split('// Count public page visits only.')[1].split('// End page count.')[0];
   function simulate(url, online = true, frame = false) {
     const hits = [], handlers = new Set();
@@ -188,13 +188,13 @@ test('one public GoatCounter visit, isolated from private URLs and offline use',
     const [[u,options]] = hits;
     assert.equal(u.origin+u.pathname,'https://taione.goatcounter.com/count');
     assert.deepEqual([...u.searchParams.keys()],['p','t','rnd']);
-    assert.equal(u.searchParams.get('p'),'/webTuner/');
-    assert.equal(u.searchParams.get('t'),'webTuner');
+    assert.equal(u.searchParams.get('p'),'/tuner/');
+    assert.equal(u.searchParams.get('t'),'tuner');
     assert.equal(options.credentials,'omit');
     assert.equal(options.referrerPolicy,'origin');
   }
-  for (const addr of ['file:///webTuner/index.html','http://localhost/webTuner/',
-    'https://example.org/webTuner/',entry+'other.html',entry+'offline.html',entry+'nested/']) {
+  for (const addr of ['file:///tuner/index.html','http://localhost/tuner/',
+    'https://example.org/tuner/',entry+'other.html',entry+'offline.html',entry+'nested/']) {
     assert.equal(simulate(addr).length,0);
   }
   assert.equal(simulate(entry,false).length,0);

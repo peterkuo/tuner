@@ -1,6 +1,6 @@
-# webTuner
+# Tuner
 
-**[Open webTuner](https://peterkuo.github.io/webTuner/)** · [Standalone HTML](https://peterkuo.github.io/webTuner/offline.html) · [Browse all apps](https://peterkuo.github.io/webApps/)
+**[Open Tuner](https://peterkuo.github.io/tuner/)** · [Standalone HTML](https://peterkuo.github.io/tuner/offline.html) · [Browse all apps](https://peterkuo.github.io/apps/)
 
 Browser tabs check for a newer release each time you open or reload the page. Installed apps keep a separate cached version. Use **? → Check for updates and install** inside the installed app to upgrade it. The new version takes effect on the next launch. Clearing site data removes the installed copy. Save the offline HTML first to keep this version. Saved files never update themselves.
 
@@ -8,7 +8,7 @@ A chromatic tuner for iPhone, iPad, Android phones and tablets, and desktop brow
 
 ## Page views
 
-On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/webTuner/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
+On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/tuner/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
 
 ## Tune by ear or by eye
 
@@ -27,7 +27,7 @@ Audio is analyzed locally and never saved or sent. Stopping, switching apps or l
 - On **iPhone and iPad**, open the site in Safari and choose Share → Add to Home Screen → Add.
 - On **Android phones and tablets**, use the Chrome menu and choose Install or Add to Home screen. Follow the prompts.
 - Open the installed app once online so it can cache its files. Offline availability depends on the browser keeping that cache.
-- With the page focused, use **Ctrl+S**, **⌘S** or **? → Download offline HTML**. Open the saved `webTuner.html` alone in a browser. It includes the tuner, tone, translations and MIT license. Download a new copy for updates. Some local file viewers block JavaScript or microphone access. Use the HTTPS site or a local preview in that case.
+- With the page focused, use **Ctrl+S**, **⌘S** or **? → Download offline HTML**. Open the saved `tuner.html` alone in a browser. It includes the tuner, tone, translations and MIT license. Download a new copy for updates. Some local file viewers block JavaScript or microphone access. Use the HTTPS site or a local preview in that case.
 
 The globe offers 18 languages. Automatic uses the browser’s first preferred language and falls back to English. A query such as `?lang=ja` overrides the saved language for that visit. Only language and A4 calibration are saved as preferences.  [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) logs visitor IP addresses for security.
 
@@ -47,7 +47,7 @@ Open [the local preview](http://127.0.0.1:4187/). Rebuild and commit `offline.ht
 
 For an optional comparison with recorded instruments, use FFmpeg and a separate local sample directory. See [measurements and fixture selection](docs/MEASUREMENTS.md) before running `node tools/recordings.mjs ../tuner-samples`. The app and the automated tests work without these files.
 
-GitHub Pages serves the root of `main` in [peterkuo/webTuner](https://github.com/peterkuo/webTuner). After release authorization and confirmation of the GitHub destination, run `node tools/publish.mjs` on a clean main branch with the correct origin. Verify the Pages deployment separately.
+GitHub Pages serves the root of `main` in [peterkuo/tuner](https://github.com/peterkuo/tuner). After release authorization and confirmation of the GitHub destination, run `node tools/publish.mjs` on a clean main branch with the correct origin. Verify the Pages deployment separately.
 
 ## Author and license
 
