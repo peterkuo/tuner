@@ -1,5 +1,9 @@
 # webTuner 交接
 
+## v010 更新說明（R030）
+
+- 「？」把更新與下載說明各自放在對應操作旁。另存目前版本不會更新主畫面版。區網 HTTP 無 Service Worker 時不顯示手動更新指示。保留既有更新機制，依本輪授權提交及發布，手機實測待確認。
+
 ## v007 正式站瀏覽統計
 
 - 使用 taione 的 GoatCounter，限定正式站 /webTuner/ 及其 index.html。線上頂層頁面可見時只計一次，僅傳固定路徑、固定標題及隨機防快取值。不載入第三方統計腳本。此設定取代先前統計相關紀錄，搜尋驗證維持原狀。
@@ -21,9 +25,9 @@
 - 修改 tools/directory-names.json 或圖示後執行 node tools/offline.mjs，同步更新 home-names.js、18 份安裝檔與單檔離線版。 sw.js 快取各語系安裝檔。
 - 本機共用清單已刷新。Edge 手機尺寸模擬驗證 Apple 名稱、瀏覽器解析的安裝檔、語言切換和斷網重開。另測 file:// 離線開啟。 iPhone、iPad 及 Android 的實機新增、圖示文字與啟動仍待驗證。既有圖示不保證自動改名。本次主畫面名稱更新列入 v005，沿用 https://peterkuo.github.io/webTuner/ 的 main 根目錄部署。
 
-## 手動更新與頂端檢查
+## 舊版手動更新與頂端檢查（歷史紀錄）
 
-本次列入 [webApps](https://peterkuo.github.io/webApps/) 公開目錄，README 加入回程連結。首次成功快取後，僅在問號內按「檢查更新並安裝」才查版。新版下次啟動生效。
+本次列入 [webApps](https://peterkuo.github.io/webApps/) 公開目錄，README 加入回程連結。當時首次成功快取後，僅在問號內按「檢查更新並安裝」才查版。新版下次啟動生效。
 
 Edge 模擬手機、平板直橫向與安全區，測過重開、復線不換版、更新失敗保留原版，以及安裝後斷網重開。仍需在 iPhone、iPad 的 Safari 和主畫面實測頂端清晰度及工具列伸縮，Android 手機和平板 Chrome 亦待實機確認。
 
@@ -35,7 +39,7 @@ Edge 模擬手機、平板直橫向與安全區，測過重開、復線不換版
 - index.html、style.css 負責機身、按鍵、安全區和直橫向。app.js 畫表頭、切換語言和管理 Web Audio。直向長螢幕改用較高的表弧。調整時需一起檢查刻度、軸心、針尖、換向和錯誤狀態。
 - pitch.js 對時域樣本移除直流偏移，以正規化平方差找週期，再做拋物線內插。目標約 30–1400 Hz。每 40 ms 更新，取最近三筆中位數，小變化平滑，失去訊號約 420 ms 清空。環境噪音、強泛音、低音收音限制和多音可能誤判。
 - A4 預設 440 Hz，415–466 Hz 每次 1 Hz。喇叭試聽 3 秒，與收音互斥。停止、隱藏頁面或遲來授權均須釋放音軌。聲音不保存、不上傳。localStorage 僅存 webTuner.language 與 webTuner.a4。locales.js 有 18 語系，網址、手動、瀏覽器首選、英文依序處理。
-- version.js 提供手動查版依據。下載與主畫面快取分開。offline.html 由 tools/offline.mjs 原始碼內嵌產生，下載名 webTuner.html，不含當下偏好或收音。保留 MIT、署名、臺灣寄語。素材見 [RIGHTS](RIGHTS.md)。
+- version.js 提供自動與手動查版依據。下載與主畫面快取分開。offline.html 由 tools/offline.mjs 原始碼內嵌產生，下載名 webTuner.html，不含當下偏好或收音。保留 MIT、署名、臺灣寄語。素材見 [RIGHTS](RIGHTS.md)。
 
 ## 開發與發布
 

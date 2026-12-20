@@ -299,6 +299,7 @@ pre { white-space:pre-wrap }
   .numbers { font-size:15px }
 }
 
+#update[hidden] { display: none }
 #update:not([hidden]) {
   display: block; width: 100%; height: auto; min-height: 44px; padding: 10px 14px;
   font: inherit; font-weight: 600; white-space: normal; overflow-wrap: anywhere;

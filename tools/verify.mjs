@@ -10,6 +10,14 @@ import { offlineHTML } from './offline.mjs';
 const { messages, detectLanguage } = createRequire(import.meta.url)('../locales.js');
 const read = file => readFileSync(file,'utf8').replaceAll('\r\n','\n');
 
+test('manual update instructions require a visible update control', () => {
+  const page = read('index.html');
+  assert.match(page, /id="update"[^>]*hidden[^>]*>[^<]*<\/button>\s*<p data-text="browserUpdates"/);
+  assert.match(read('style.css'), /#update\[hidden\]\s*\{\s*display:\s*none/);
+  assert.match(page, /id="offline"[\s\S]*?<\/a>\s*<p data-text="downloadHelp"/);
+  assert.doesNotMatch(read('offline.html'), /data-text="(?:updates|browserUpdates|downloadHelp)"/);
+});
+
 test('18 languages, complete labels and primary language fallback', () => {
   assert.equal(Object.keys(messages).length,18);
   for (const [lang, t] of Object.entries(messages)) {
