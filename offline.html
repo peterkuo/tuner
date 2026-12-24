@@ -54,7 +54,9 @@ header,form,.controls,.calibration,.indicators,.pitch,.numbers {
 }
 header { gap: 14px; padding-inline: 2px }
 strong { font-size: 24px; letter-spacing: -.9px; font-weight: 650 }
-#version { margin-inline-end:auto; color: #70736d; font: 14px ui-monospace,monospace }
+.version-line { margin-inline-end:auto; display:inline-flex; align-items:baseline; gap:.35em; white-space:nowrap; user-select:text; -webkit-user-select:text; font: 14px ui-monospace,monospace }
+#version { color: #5f635c; font: inherit }
+.credit { color: #6a6d67; font: inherit }
 svg { display:block; width: 25px; fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; stroke-width:1.9 }
 .fork { width: 30px; stroke-width: 3.7; margin: 0 -10px 0 -4px; color:var(--orange) }
 button,select { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation }
@@ -198,8 +200,9 @@ h2 { font-size:1.4em }
 h3 { margin-block:1em 0 }
 h3+p { margin-top:.2em }
 a { color:#23604a; display:inline-block; padding:8px 0 }
+#moreApps { display:inline-flex; align-items:center; min-height:44px; padding:10px 0 }
 #offline { font-weight:600 }
-footer { font-size:14px; color:#565951; border-top:1px solid #ccc }
+footer { display:flex; flex-direction:column; align-items:flex-start; font-size:14px; color:#565951; border-top:1px solid #ccc }
 pre { white-space:pre-wrap }
 @media (max-width: 800px), (max-height: 762px), (pointer: coarse) and (orientation: portrait) {
   body { padding:0 }
@@ -240,7 +243,9 @@ pre { white-space:pre-wrap }
 }
 @media (max-width: 370px), (max-height: 650px) {
   main { gap: 12px; padding: max(10px,var(--clear-top)) max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)) }
-  header { gap: 10px }
+  header { gap: 6px; padding-inline: 0 }
+  .fork { width: 26px; margin: 0 -4px 0 -4px }
+  .version-line { font-size: 12.5px }
   strong { font-size:20px }
   .controls { --key:48px; gap:14px }
 }
@@ -346,7 +351,7 @@ pre { white-space:pre-wrap }
     <header>
       <svg class="fork" viewBox="0 0 32 36" aria-hidden="true"><path d="M9 3v12a7 7 0 0 0 14 0V3M16 22v10"/><circle cx="16" cy="32" r="1.6"/></svg>
       <strong>Tuner</strong>
-      <small id="version"></small>
+      <span class="version-line" dir="ltr"><small id="version"></small> <small class="credit">by TaiOne</small></span>
       <label class="round">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M3 12h18"/></svg>
         <select id="language" aria-label="Language"></select>
@@ -429,10 +434,11 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details>
+      <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore more TaiOne apps ↗</a>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v012';
+const RELEASE = 'v013';
 </script>
 <script>
 'use strict';
@@ -1361,6 +1367,81 @@ for (const [code, labels] of Object.entries({
     "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง"
   }
 })) Object.assign(messages[code],labels);
+
+for (const [code, labels] of Object.entries({
+  "en": {
+    "moreApps": "Explore more TaiOne apps ↗",
+    "moreAppsLabel": "Explore more TaiOne apps (opens in a new tab)"
+  },
+  "zh-TW": {
+    "moreApps": "查看 TaiOne 的其他應用程式 ↗",
+    "moreAppsLabel": "查看 TaiOne 的其他應用程式（另開分頁）"
+  },
+  "zh-CN": {
+    "moreApps": "查看 TaiOne 的其他应用 ↗",
+    "moreAppsLabel": "查看 TaiOne 的其他应用（在新标签页打开）"
+  },
+  "ja": {
+    "moreApps": "TaiOne の他のアプリを見る ↗",
+    "moreAppsLabel": "TaiOne の他のアプリを見る（新しいタブで開く）"
+  },
+  "ko": {
+    "moreApps": "TaiOne의 다른 앱 보기 ↗",
+    "moreAppsLabel": "TaiOne의 다른 앱 보기 (새 탭에서 열기)"
+  },
+  "es": {
+    "moreApps": "Ver más apps de TaiOne ↗",
+    "moreAppsLabel": "Ver más apps de TaiOne (se abre en una pestaña nueva)"
+  },
+  "pt": {
+    "moreApps": "Ver mais apps de TaiOne ↗",
+    "moreAppsLabel": "Ver mais apps de TaiOne (abre em uma nova aba)"
+  },
+  "fr": {
+    "moreApps": "Voir d’autres applis de TaiOne ↗",
+    "moreAppsLabel": "Voir d’autres applis de TaiOne (s’ouvre dans un nouvel onglet)"
+  },
+  "de": {
+    "moreApps": "Weitere Apps von TaiOne ansehen ↗",
+    "moreAppsLabel": "Weitere Apps von TaiOne ansehen (öffnet in neuem Tab)"
+  },
+  "it": {
+    "moreApps": "Scopri altre app di TaiOne ↗",
+    "moreAppsLabel": "Scopri altre app di TaiOne (si apre in una nuova scheda)"
+  },
+  "ru": {
+    "moreApps": "Другие приложения TaiOne ↗",
+    "moreAppsLabel": "Другие приложения TaiOne (откроется в новой вкладке)"
+  },
+  "tr": {
+    "moreApps": "TaiOne’ın diğer uygulamaları ↗",
+    "moreAppsLabel": "TaiOne’ın diğer uygulamaları (yeni sekmede açılır)"
+  },
+  "ar": {
+    "moreApps": "تصفّح تطبيقات TaiOne الأخرى ↗",
+    "moreAppsLabel": "تصفّح تطبيقات TaiOne الأخرى (يُفتح في علامة تبويب جديدة)"
+  },
+  "hi": {
+    "moreApps": "TaiOne के अन्य ऐप देखें ↗",
+    "moreAppsLabel": "TaiOne के अन्य ऐप देखें (नए टैब में खुलेगा)"
+  },
+  "bn": {
+    "moreApps": "TaiOne-এর আরও অ্যাপ দেখুন ↗",
+    "moreAppsLabel": "TaiOne-এর আরও অ্যাপ দেখুন (নতুন ট্যাবে খুলবে)"
+  },
+  "id": {
+    "moreApps": "Lihat aplikasi TaiOne lainnya ↗",
+    "moreAppsLabel": "Lihat aplikasi TaiOne lainnya (buka di tab baru)"
+  },
+  "vi": {
+    "moreApps": "Xem thêm ứng dụng của TaiOne ↗",
+    "moreAppsLabel": "Xem thêm ứng dụng của TaiOne (mở trong tab mới)"
+  },
+  "th": {
+    "moreApps": "ดูแอปอื่นของ TaiOne ↗",
+    "moreAppsLabel": "ดูแอปอื่นของ TaiOne (เปิดในแท็บใหม่)"
+  }
+})) Object.assign(messages[code], labels);
 </script>
 <script>
 // Generated by tools/home.mjs from tools/directory-names.json.
@@ -1570,6 +1651,7 @@ function translate() {
   language.value = choice || 'auto';
   for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  if (el('moreApps')) el('moreApps').setAttribute('aria-label', t.moreAppsLabel);
   render();
 }
 language.onchange = () => {

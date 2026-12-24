@@ -41,7 +41,9 @@ header,form,.controls,.calibration,.indicators,.pitch,.numbers {
 }
 header { gap: 14px; padding-inline: 2px }
 strong { font-size: 24px; letter-spacing: -.9px; font-weight: 650 }
-#version { margin-inline-end:auto; color: #70736d; font: 14px ui-monospace,monospace }
+.version-line { margin-inline-end:auto; display:inline-flex; align-items:baseline; gap:.35em; white-space:nowrap; user-select:text; -webkit-user-select:text; font: 14px ui-monospace,monospace }
+#version { color: #5f635c; font: inherit }
+.credit { color: #6a6d67; font: inherit }
 svg { display:block; width: 25px; fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; stroke-width:1.9 }
 .fork { width: 30px; stroke-width: 3.7; margin: 0 -10px 0 -4px; color:var(--orange) }
 button,select { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation }
@@ -185,8 +187,9 @@ h2 { font-size:1.4em }
 h3 { margin-block:1em 0 }
 h3+p { margin-top:.2em }
 a { color:#23604a; display:inline-block; padding:8px 0 }
+#moreApps { display:inline-flex; align-items:center; min-height:44px; padding:10px 0 }
 #offline { font-weight:600 }
-footer { font-size:14px; color:#565951; border-top:1px solid #ccc }
+footer { display:flex; flex-direction:column; align-items:flex-start; font-size:14px; color:#565951; border-top:1px solid #ccc }
 pre { white-space:pre-wrap }
 @media (max-width: 800px), (max-height: 762px), (pointer: coarse) and (orientation: portrait) {
   body { padding:0 }
@@ -227,7 +230,9 @@ pre { white-space:pre-wrap }
 }
 @media (max-width: 370px), (max-height: 650px) {
   main { gap: 12px; padding: max(10px,var(--clear-top)) max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)) }
-  header { gap: 10px }
+  header { gap: 6px; padding-inline: 0 }
+  .fork { width: 26px; margin: 0 -4px 0 -4px }
+  .version-line { font-size: 12.5px }
   strong { font-size:20px }
   .controls { --key:48px; gap:14px }
 }

@@ -36,7 +36,16 @@ test('one portable file with same version and full license', () => {
   assert.equal(html,offlineHTML(),'Rebuild with node tools/offline.mjs');
   assert.ok(html.includes(read('LICENSE').trimEnd()));
   assert.ok(html.includes(read('version.js').trim()));
-  assert.doesNotMatch(html, /(?:href|src)\s*=|goatcounter|google-site-verification/i);
+  const withoutMoreApps = html.replace(
+    /<a id="moreApps" href="https:\/\/peterkuo\.github\.io\/webApps\/" target="_blank" rel="noopener noreferrer" data-text="moreApps">[^<]*<\/a>/,
+    ''
+  );
+  assert.doesNotMatch(withoutMoreApps, /(?:href|src)\s*=|goatcounter|google-site-verification/i);
+  assert.match(html, /<a id="moreApps" href="https:\/\/peterkuo\.github\.io\/webApps\/" target="_blank" rel="noopener noreferrer" data-text="moreApps">[^<]*<\/a>/);
+  assert.match(read('index.html'), /class="version-line" dir="ltr"><small id="version"><\/small> <small class="credit">by TaiOne<\/small><\/span>/);
+  for (const [lang, t] of Object.entries(messages)) {
+    assert.ok(t.moreApps?.includes('TaiOne') && t.moreAppsLabel?.includes('TaiOne'), lang + ' R042');
+  }
   assert.doesNotMatch(read('style.css'),/@import\b|url\(/i);
   assert.match(read('index.html'), /href="\.\/offline.html" download=/);
 });

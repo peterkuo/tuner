@@ -1,4 +1,34 @@
-# webTuner 交接
+# tuner 交接
+
+> 本專案原名 `webTuner`，於 `v011` 更名為 `tuner`（正式網址 `https://peterkuo.github.io/tuner/`）。較早紀錄與儲存鍵保留原名。
+
+## v013 規範檢查、R042 補齊與發布收尾
+
+- **現況**：已於 `v013` 補齊 R042 頂列純文字署名與「？」底部 `/webApps/` 18 語系連結、修復 `320×568` 窄螢幕頂列撐寬、建立 [KNOWLEDGE.md](KNOWLEDGE.md)，並獲授權執行本機 Git 提交、GitHub Pages 發布與兩份清單同步。
+- **本輪修改摘要**：
+  - **R042**：頁首 `#version` 後同列加入純文字 `by TaiOne`（`dir="ltr"`、可選取不可點）；「？」底部最末新增 18 語系 `#moreApps` 連結指向 `https://peterkuo.github.io/webApps/`（另開分頁、`rel="noopener noreferrer"`、≥ 44px 觸控區、`aria-label` 註明另開分頁）。
+  - **窄螢幕修復**：`@media (max-width: 370px), (max-height: 650px)` 收緊 `header gap`（`6px`）、`.fork` 與 `.version-line`（`12.5px`），消除 `320×568` 頂列撐寬至 `326px` 的溢位。
+  - **離線與封存白名單**：`tools/verify.mjs` 與 `tools/history.mjs` 精準白名單單一 `#moreApps` 連結，其餘外部 `href`/`src` 維持封鎖。
+  - **文件與單檔**：新增 `docs/KNOWLEDGE.md`，編版 `version.js`（`v012` → `v013`）並以 `node tools/offline.mjs` 重建 `offline.html`。
+  - **已向共通規範提案**：`R071`（id `2743`，圖示化語言按鈕免適用 `#language` 文字選單最小寬度規則）、`R072`（id `2744`，`tools/preview.mjs` 支援埠號 `0` 防多對話並測撞埠）。
+- **測試方式與結果**：
+  - 單元測試：`node --test tools/verify.mjs tools/pitch.test.mjs` → **28/28 通過**（含 `history.test.mjs` 與 R042 驗證）；額外驗證 `fixedHTML` 阻擋非白名單外連通過。
+  - 無頭 Edge 159（CDP + 虛擬麥克風）：線上 `1280×800`、`390×844`（`en`/`zh-TW`/`de`/`ar`）、`320×568`、`1280×741`/`768` 與 `file:// offline.html` 皆 0 `console.error` / 0 `pageerror` / 0 失敗請求、無水平溢位、`#mic` 可見；A4 校準 415–466、語系/RTL、`localStorage` 重整還原、麥克風/試聽互斥、歷史展開 3 筆及 R042 屬性全數通過。
+- **已知限制與實機待測**：
+  - 18 語系新增 `moreApps` / `moreAppsLabel` 與既有翻譯尚未經母語者校對。
+  - 仍待真機驗證 iPhone、iPad（Safari／主畫面）與 Android 手機、平板（Chrome）之實際麥克風收音、樂器手感、喇叭音量、頂端安全區清晰度、macOS ⌘S、跨版 SW 更新與正式站 GoatCounter 入帳。
+- **下一步（待下次對話討論，未動程式）**：
+  - R053 分享按鈕位置歸類（建議放「？」頂端以守住 80/20 與實體機身簡潔）。
+  - R037 `from=webApps` 清單入口快取切換。
+  - R034 18 語系說明段落重點加粗。
+  - 參考 #431：`1280×741`（雙欄）與 `1280×768`（單欄）於 `762px` 斷點的配置取捨。
+  - 舊名殘留細節：`tools/history.mjs` 新封存檔名仍為 `webTuner-`（`archive:webTuner:` 相容舊封存 `v001`–`v011` 保留），以及 `docs/RIGHTS.md`、`docs/HISTORY.md`、`docs/MEASUREMENTS.md` 舊名標題清理。
+  - 頂列 `#language` 圓形地球圖示按鈕保留與否（已登記提案 `R071`）。
+
+## v012 目錄連結與更名現況
+
+- `v012`（`a0621a0`）：README 回程連結改指既有 `/webApps/` 目錄，封存 `v011`。
+- `v011`（`4e5321b`）：專案自 `webTuner` 移至 [tuner](https://peterkuo.github.io/tuner/)，保留 Git 歷史、舊版封存與既有偏好儲存鍵（`webTuner.language`、`webTuner.a4`）。舊圖示可能需由新網址重新加入主畫面。
 
 ## v010 更新說明（R030）
 
@@ -76,6 +106,4 @@ node tools/preview.mjs 4189
 - Windows Edge 模擬 Ctrl+S、Meta+S 和點擊問號下載，位元組均與產物相同。移至空資料夾，在全新離線瀏覽器環境重載、切換語言、收音和查看授權。測過 Service Worker 斷網重開、恢復連線、模擬舊版快取清除並保留其他 App 的快取。
 - 待真機驗證 iPhone、iPad Safari 和 Android 手機、平板 Chrome。分別測瀏覽器與主畫面直橫向、手勢區、權限、鎖屏與切換 App、實際弦樂器與人聲、嘈雜環境、試聽、離線冷啟動和跨版更新。另待 macOS 實際 ⌘S 及行動檔案開啟限制。
 
-## v011 · 直接更名
-
-- webTuner 移至 [tuner](https://peterkuo.github.io/tuner/)，保留 Git 歷史、舊版封存與原有偏好儲存鍵。舊圖示可能需要從新網址重新加入主畫面。後續使用新專案名稱，較早的紀錄沿用當時路徑。
+- 已知待討論項目已彙整於上方 `v013` 區與 [KNOWLEDGE.md](KNOWLEDGE.md)；`v011` 前的歷史紀錄保留當時 `/webTuner/` 路徑供追溯。
