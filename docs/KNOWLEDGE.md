@@ -26,6 +26,7 @@
 - `2026-12-20`｜多語系安裝名稱（`v005`）｜18 語系名稱由 `tools/directory-names.json` 單一來源經 `node tools/offline.mjs` 同步產生 `home-names.js`、18 份 `manifest*.webmanifest` 與 `offline.html`。
 - `2026-12-21`｜改名與目錄連結（`v011`–`v012`）｜路徑遷至 `https://peterkuo.github.io/tuner/`，README 與公開清單連結指向 `/webApps/`。
 - `2026-12-25`｜R042 署名與白名單（`v013`）｜頁首版號後以純文字顯示 `by TaiOne`（`dir="ltr"`），「？」底部加入 18 語系 `#moreApps` 連結至 `/webApps/`（含 `aria-label` 說明另開分頁）；`tools/verify.mjs` 與 `tools/history.mjs` 僅精準放行該單一連結，其餘外部 `href`/`src` 維持封鎖。
+- `2026-12-25`｜R053／R037／R034 與寬窗斷點定案（`v014`）｜`tuner` 歸類個人即時工具，分享鍵放「？」頂端不占主畫面；`sw.js`/`site.js` 支援 `?from=webApps` 強制走 `browser` 快取並移除參數；說明段落以安全 DOM 解析 `**...**` 產生 `<strong>`；參考 #431 的 `max-height: 762px` 斷點維持現況以保矮螢幕免捲動；保留 `44×44` 圓形地球 `#language` 按鈕。
 
 ### 踩坑與解法（防重踩）
 - `2026-12-18`｜指針於音名分界來回跳動與頻率欄抖動｜改用 160 ms 跨界確認、暫留原音並顯示 ±50 音分；`#cents` 固定 `min-width` 並限制穩定時 Hz 數字每 160 ms 最多更新一次。
@@ -33,11 +34,10 @@
 - `2026-12-20`｜舊版 SW 已換頁但未快取新腳本 `versions.js`｜`activate` 與 `refresh` 呼叫 `completeHistoryMenu` 單獨補抓，不推升安裝版版號。
 - `2026-12-25`｜R042 離線連結會撞到 `verify.mjs` / `history.mjs` 禁用 `href=` 規則｜僅以非全域 `.replace()` 移除單一精確 `<a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">[^<]*</a>` 後再驗禁用規則（對應提案 #2717 / R045 精神）。
 - `2026-12-25`｜`320×568` 窄螢幕加入 `by TaiOne` 後頂列撐寬至 `326px`｜於 `@media (max-width: 370px), (max-height: 650px)` 調整 `header gap: 6px`、`.fork` 寬度與 `.version-line` 字級 `12.5px`，恢復 `scrollW=innerW=320` 且單列無溢位。
+- `2026-12-25`｜原 `style.css` 使用裸 `strong { font-size: 24px }`｜加入 R034 說明粗體前須改為 `header strong`，否則 `<dialog>` 內粗體會被放大至 `24px`。
 
 ## 📥 第三層：近期討論收件區（待壓縮）
 
-- `2026-12-25`｜R053 分享按鈕歸類（待討論，未改）｜`tuner` 為個人即時工具（A4 可視為單一輕量設定），需確認分享鍵放「？」說明頁頂端或主頁。
-- `2026-12-25`｜R037 清單入口模式（待討論，未改）｜`site.js` / `sw.js` 尚未接入 `from=webApps` 判斷，牽涉快取協定與 `webApps` 同步，待確認後實作。
-- `2026-12-25`｜R034 說明重點加粗（待討論，未改）｜`usage` / `privacy` / `sound` 18 語系目前為純文字未標粗重點，避免擅改非母語斷句，待確認範圍與校對。
-- `2026-12-25`｜寬視窗斷點對齊（參考 #431，待討論，未改）｜無頭實測 `1280×741`（雙欄橫式 `max-height: 762px`）與 `1280×768`（單欄置中）布局差異明顯，需確認實體機身比例與斷點取捨。
-- `2026-12-25`｜舊名殘留與細節（待討論，未改）｜`tools/history.mjs` 新封存檔名仍為 `webTuner-`（`archive:webTuner:` 鍵為相容舊封存不可任意改）、`docs/RIGHTS.md`/`HISTORY.md`/`MEASUREMENTS.md` 仍以 `webTuner` 為標題；頂列 `#language` 為圓形地球圖示按鈕（與文字選單 `min-width` 規則設計不同），待確認是否保留原擬真造型。
+> 日常討論拍板、解坑、換題或點名記錄時自動追加於此；滿 10 則、超過 180 行、滿 30 天或里程碑完成時壓縮上移並清空。
+
+（目前無待討論項目；既有提案已消化上移至第二層。）

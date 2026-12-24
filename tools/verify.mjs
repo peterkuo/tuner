@@ -168,7 +168,19 @@ test('browser launches advance independently from installed windows, including o
   assert.match(await open('?__launch=installed'),/__assets=installed.*1$/);
   assert.equal(checks,2);
   assert.match(await open('?__launch=browser'),/__assets=browser.*3$/);
+  assert.match(await open('?from=webApps&lang=ja'),/__assets=browser.*3$/);
   assert.deepEqual(state,{manual:1,browser:3});
+});
+
+test('R053 share button at Help top and R034 bold highlights in 18 languages', () => {
+  const page = read('index.html');
+  const offline = read('offline.html');
+  assert.match(page, /<form method="dialog">[\s\S]*?<\/form>\s*<div class="share-row">\s*<button id="share"/);
+  assert.match(offline, /<button id="share"/);
+  for (const [lang, t] of Object.entries(messages)) {
+    for (const key of ['share', 'shareCopied', 'shareFailed']) assert.ok(t[key]?.trim(), lang + ' ' + key);
+    for (const key of ['usage', 'privacy', 'sound']) assert.match(t[key], /\*\*[^*]+\*\*/, lang + ' ' + key);
+  }
 });
 
 test('one public GoatCounter visit, isolated from private URLs and offline use', () => {

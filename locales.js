@@ -999,3 +999,150 @@ for (const [code, labels] of Object.entries({
     "moreAppsLabel": "ดูแอปอื่นของ TaiOne (เปิดในแท็บใหม่)"
   }
 })) Object.assign(messages[code], labels);
+
+for (const [code, labels] of Object.entries({
+  "en": {
+    "share": "Share this app",
+    "shareCopied": "Link copied.",
+    "shareFailed": "Copy this link:",
+    "usage": "Allow the **mic** and play **one note at a time**. Check the **note and octave** first. Raise the pitch on the left, lower it on the right. Center is in tune (**±3 cents**).",
+    "privacy": "Audio stays **on your device** and is **never saved**. Switching apps or locking the screen stops tuning.",
+    "sound": "Use **−** and **+** to set **A4 (415–466 Hz)**. The **speaker** stops the mic and plays A4 for 3 seconds. Check volume and silent mode if you hear nothing."
+  },
+  "zh-TW": {
+    "share": "分享這個應用程式",
+    "shareCopied": "已複製連結。",
+    "shareFailed": "請複製此連結：",
+    "usage": "允許使用**麥克風**後，**一次彈奏或唱一個音**。先確認**音名和八度**。指針偏左就調高，偏右就調低，回到中央綠區（**±3 音分**）就調準了。",
+    "privacy": "聲音**只在裝置上分析**，**不錄存、不上傳**。切換 App 或鎖定螢幕會停止調音。",
+    "sound": "用 **−** 和 **+** 調整 **A4（415–466 Hz）**。按**喇叭**會停止收音，播放 3 秒基準音。聽不到時請檢查音量與靜音設定。"
+  },
+  "zh-CN": {
+    "share": "分享此应用",
+    "shareCopied": "已复制链接。",
+    "shareFailed": "请复制此链接：",
+    "usage": "允许使用**麦克风**后，**一次弹奏或唱一个音**。先确认**音名和八度**。指针偏左就调高，偏右就调低，回到中央绿区（**±3 音分**）就调准了。",
+    "privacy": "声音**仅在设备上分析**，**不保存、不上传**。切换应用或锁屏会停止调音。",
+    "sound": "用 **−** 和 **+** 调整 **A4（415–466 Hz）**。按**扬声器**会停止收音，播放 3 秒基准音。听不到时请检查音量和静音设置。"
+  },
+  "ja": {
+    "share": "このアプリを共有",
+    "shareCopied": "リンクをコピーしました。",
+    "shareFailed": "このリンクをコピー：",
+    "usage": "**マイク**を許可し、**一音ずつ**鳴らします。**音名とオクターブ**を確認し、針が左なら音を上げ、右なら下げます。中央の緑（**±3 セント**）で合っています。",
+    "privacy": "音は**端末内で処理**し、**保存も送信もしません**。アプリの切り替えや画面ロックで停止します。",
+    "sound": "**−** と **+** で **A4（415～466 Hz）**を調整します。**スピーカー**を押すとマイクを止めて基準音を 3 秒鳴らします。音量と消音設定をご確認ください。"
+  },
+  "ko": {
+    "share": "이 앱 공유하기",
+    "shareCopied": "링크가 복사되었습니다.",
+    "shareFailed": "이 링크를 복사하세요:",
+    "usage": "**마이크**를 허용하고 **한 음씩** 연주하세요. **음이름과 옥타브**를 확인하세요. 바늘이 왼쪽이면 높이고 오른쪽이면 낮추세요. 가운데 녹색 영역(**±3센트**)이 정확합니다.",
+    "privacy": "소리는 **기기에서만 처리**하며 **저장하거나 전송하지 않습니다**. 앱 전환이나 화면 잠금 시 중지됩니다.",
+    "sound": "**−** 및 **+** 로 **A4(415~466 Hz)**를 조절하세요. **스피커**를 누르면 마이크가 꺼지고 기준음이 3초간 재생됩니다. 볼륨과 무음 설정을 확인하세요."
+  },
+  "es": {
+    "share": "Compartir esta app",
+    "shareCopied": "Enlace copiado.",
+    "shareFailed": "Copia este enlace:",
+    "usage": "Permite el **micrófono** y toca **una nota a la vez**. Verifica la **nota y la octava**. Si la aguja está a la izquierda, sube el tono. A la derecha, bájalo. El centro indica afinación (**±3 cents**).",
+    "privacy": "El audio se procesa **en el dispositivo** **sin guardarse ni enviarse**. Al cambiar de aplicación o bloquear la pantalla, el afinador se detiene.",
+    "sound": "Ajusta **A4** con **−** y **+** (**415–466 Hz**). El **altavoz** detiene el micrófono y reproduce A4 durante 3 segundos. Comprueba el volumen y el modo silencioso."
+  },
+  "pt": {
+    "share": "Compartilhar este app",
+    "shareCopied": "Link copiado.",
+    "shareFailed": "Copie este link:",
+    "usage": "Permita o uso do **microfone** e toque **uma nota por vez**. Confira a **nota e a oitava**. Se a agulha estiver à esquerda, suba o tom. À direita, abaixe. O centro indica afinação (**±3 cents**).",
+    "privacy": "O áudio é processado **no aparelho**, **sem ser salvo ou enviado**. Trocar de aplicativo ou bloquear a tela interrompe a afinação.",
+    "sound": "Ajuste **A4** com **−** e **+** (**415–466 Hz**). O **alto-falante** desliga o microfone e toca A4 por 3 segundos. Confira o volume e o modo silencioso."
+  },
+  "fr": {
+    "share": "Partager cette appli",
+    "shareCopied": "Lien copié.",
+    "shareFailed": "Copiez ce lien :",
+    "usage": "Autorisez le **micro** et jouez **une note à la fois**. Vérifiez la **note et l’octave**. Montez si l’aiguille est à gauche, descendez si elle est à droite. Au centre, la note est juste (**±3 cents**).",
+    "privacy": "Le son reste **sur votre appareil** **sans être enregistré**. Changer d’application ou verrouiller l’écran arrête l’accordeur.",
+    "sound": "Réglez **A4** avec **−** et **+** (**415–466 Hz**). Le **haut-parleur** coupe le micro et joue A4 pendant 3 secondes. Vérifiez le volume et le mode silencieux."
+  },
+  "de": {
+    "share": "Diese App teilen",
+    "shareCopied": "Link kopiert.",
+    "shareFailed": "Diesen Link kopieren:",
+    "usage": "Erlaube das **Mikrofon** und spiele **einzelne Töne**. Prüfe **Ton und Oktave**. Zeiger links bedeutet höher stimmen, rechts tiefer. In der Mitte stimmt der Ton (**±3 Cent**).",
+    "privacy": "Der Ton wird **nur lokal verarbeitet** und **nie gespeichert**. App-Wechsel und Bildschirmsperre stoppen die Messung.",
+    "sound": "Mit **−** und **+** stellst du **A4** ein (**415–466 Hz**). Der **Lautsprecher** schaltet das Mikrofon aus und spielt A4 für 3 Sekunden. Prüfe Lautstärke und Stummschaltung."
+  },
+  "it": {
+    "share": "Condividi questa app",
+    "shareCopied": "Link copiato.",
+    "shareFailed": "Copia questo link:",
+    "usage": "Consenti il **microfono** e suona **una nota alla volta**. Verifica **nota e ottava**. Se la lancetta va a sinistra, alza il tono. A destra, abbassalo. Al centro sei in tono (**±3 cent**).",
+    "privacy": "L’audio resta **sul dispositivo** e **non viene salvato**. Cambiare app o bloccare lo schermo interrompe l’accordatura.",
+    "sound": "Regola **A4** con **−** e **+** (**415–466 Hz**). L’**altoparlante** disattiva il microfono e riproduce A4 per 3 secondi. Controlla volume e modalità silenziosa."
+  },
+  "ru": {
+    "share": "Поделиться приложением",
+    "shareCopied": "Ссылка скопирована.",
+    "shareFailed": "Скопируйте эту ссылку:",
+    "usage": "Разрешите **микрофон** и играйте **по одной ноте**. Проверьте **ноту и октаву**. Если стрелка слева, повысьте тон, если справа, понизьте. Центр означает точную настройку (**±3 цента**).",
+    "privacy": "Звук обрабатывается **на устройстве** и **не сохраняется**. Смена приложения и блокировка экрана останавливают тюнер.",
+    "sound": "Кнопки **−** и **+** меняют **A4 (415–466 Гц)**. **Динамик** отключает микрофон и играет A4 три секунды. Проверьте громкость и беззвучный режим."
+  },
+  "tr": {
+    "share": "Bu uygulamayı paylaş",
+    "shareCopied": "Bağlantı kopyalandı.",
+    "shareFailed": "Bu bağlantıyı kopyalayın:",
+    "usage": "**Mikrofona** izin verip **tek tek nota** çalın. **Nota ve oktavı** kontrol edin. İbre soldaysa sesi tizleştirin, sağdaysa pesleştirin. Ortada akort doğrudur (**±3 sent**).",
+    "privacy": "Ses **cihazda işlenir**, **kaydedilmez ve gönderilmez**. Uygulama değişince veya ekran kilitlenince akort durur.",
+    "sound": "**−** ve **+** ile **A4’ü** ayarlayın (**415–466 Hz**). **Hoparlör** mikrofonu kapatıp 3 saniye A4 çalar. Ses düzeyini ve sessiz modu kontrol edin."
+  },
+  "ar": {
+    "share": "مشاركة هذا التطبيق",
+    "shareCopied": "تم نسخ الرابط.",
+    "shareFailed": "انسخ هذا الرابط:",
+    "usage": "اسمح باستخدام **الميكروفون** واعزف **نغمة واحدة في كل مرة**. تحقق من **النغمة والأوكتاف**. ارفع النغمة إذا كان المؤشر إلى اليسار واخفضها إذا كان إلى اليمين. الوسط يعني ضبطًا صحيحًا (**±٣ سنتات**).",
+    "privacy": "تتم معالجة الصوت **على الجهاز** **دون حفظه أو إرساله**. يتوقف الضبط عند تبديل التطبيق أو قفل الشاشة.",
+    "sound": "اضبط **A4** باستخدام **−** و **+** (**415–466 هرتز**). يوقف زر **السماعة** الميكروفون ويشغل A4 لمدة ٣ ثوانٍ. تحقق من مستوى الصوت والوضع الصامت."
+  },
+  "hi": {
+    "share": "इस ऐप को शेयर करें",
+    "shareCopied": "लिंक कॉपी हो गया।",
+    "shareFailed": "यह लिंक कॉपी करें:",
+    "usage": "**माइक्रोफ़ोन** की अनुमति दें और **एक बार में एक स्वर** बजाएँ। **स्वर और सप्तक** जाँचें। सुई बाईं ओर हो तो सुर ऊँचा करें, दाईं ओर हो तो नीचा करें। बीच में सुर सही है (**±3 सेंट**)।",
+    "privacy": "ध्वनि **आपके डिवाइस पर ही** जाँची जाती है और **सहेजी या भेजी नहीं जाती**। ऐप बदलने या स्क्रीन लॉक करने से ट्यूनिंग रुक जाती है।",
+    "sound": "**−** और **+** से **A4** सेट करें (**415–466 Hz**)। **स्पीकर** माइक्रोफ़ोन बंद करके 3 सेकंड तक A4 बजाता है। वॉल्यूम और साइलेंट मोड जाँचें।"
+  },
+  "bn": {
+    "share": "এই অ্যাপটি শেয়ার করুন",
+    "shareCopied": "লিঙ্ক কপি হয়েছে।",
+    "shareFailed": "এই লিঙ্কটি কপি করুন:",
+    "usage": "**মাইক্রোফোনের** অনুমতি দিন এবং **একবারে একটি স্বর** বাজান। **স্বর ও সপ্তক** দেখুন। কাঁটা বামে গেলে সুর চড়ান, ডানে গেলে নামান। মাঝে সুর ঠিক (**±৩ সেন্ট**)।",
+    "privacy": "শব্দ **কেবল যন্ত্রেই** বিশ্লেষণ করা হয়, **সংরক্ষণ বা পাঠানো হয় না**। অ্যাপ বদলালে বা পর্দা লক করলে টিউনিং থামে।",
+    "sound": "**−** ও **+** দিয়ে **A4** ঠিক করুন (**415–466 Hz**)। **স্পিকার** মাইক্রোফোন বন্ধ করে ৩ সেকেন্ড A4 বাজায়। ভলিউম ও সাইলেন্ট মোড দেখুন।"
+  },
+  "id": {
+    "share": "Bagikan aplikasi ini",
+    "shareCopied": "Tautan disalin.",
+    "shareFailed": "Salin tautan ini:",
+    "usage": "Izinkan **mikrofon** dan mainkan **satu nada setiap kali**. Periksa **nada dan oktaf**. Naikkan jika jarum di kiri, turunkan jika di kanan. Tengah menandakan nada pas (**±3 sen**).",
+    "privacy": "Audio diproses **di perangkat** **tanpa disimpan atau dikirim**. Berganti aplikasi atau mengunci layar menghentikan penyetelan.",
+    "sound": "Atur **A4** dengan **−** dan **+** (**415–466 Hz**). **Speaker** mematikan mikrofon lalu memutar A4 selama 3 detik. Periksa volume dan mode senyap."
+  },
+  "vi": {
+    "share": "Chia sẻ ứng dụng này",
+    "shareCopied": "Đã sao chép liên kết.",
+    "shareFailed": "Sao chép liên kết này:",
+    "usage": "Cho phép dùng **micrô** và chơi **từng nốt**. Kiểm tra **tên nốt và quãng tám**. Kim lệch trái thì nâng cao độ, lệch phải thì hạ xuống. Ở giữa là đúng (**±3 cent**).",
+    "privacy": "Âm thanh chỉ được xử lý **trên thiết bị**, **không lưu hay gửi đi**. Chuyển ứng dụng hoặc khóa màn hình sẽ dừng lên dây.",
+    "sound": "Chỉnh **A4** bằng **−** và **+** (**415–466 Hz**). Nút **loa** tắt micrô rồi phát A4 trong 3 giây. Kiểm tra âm lượng và chế độ im lặng."
+  },
+  "th": {
+    "share": "แชร์แอปนี้",
+    "shareCopied": "คัดลอกลิงก์แล้ว",
+    "shareFailed": "คัดลอกลิงก์นี้:",
+    "usage": "อนุญาตให้ใช้**ไมโครโฟน**แล้วเล่น**ทีละโน้ต** ตรวจสอบ**ชื่อโน้ตและอ็อกเทฟ** ถ้าเข็มชี้ซ้ายให้ปรับสูงขึ้น ถ้าชี้ขวาให้ปรับต่ำลง ตรงกลางคือเสียงตรง (**±3 เซนต์**)",
+    "privacy": "เสียงประมวลผล**บนอุปกรณ์เท่านั้น** **ไม่มีการบันทึกหรือส่งออก** การเปลี่ยนแอปหรือล็อกหน้าจอจะหยุดการตั้งเสียง",
+    "sound": "ใช้ **−** และ **+** ปรับ **A4 (415–466 Hz)** ปุ่ม**ลำโพง**จะปิดไมโครโฟนแล้วเล่น A4 นาน 3 วินาที ตรวจสอบระดับเสียงและโหมดปิดเสียง"
+  }
+})) Object.assign(messages[code], labels);

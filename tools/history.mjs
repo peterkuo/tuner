@@ -13,7 +13,7 @@ function enableDownload() {
   if (!/^https?:$/.test(location.protocol)) return;
   const link = document.createElement('a');
   link.href = location.pathname;
-  link.download = 'webTuner-' + RELEASE + '.html';
+  link.download = 'tuner-' + RELEASE + '.html';
   link.dataset.text = 'download';
   link.textContent = messages[document.documentElement.lang].download;
   document.querySelector('dialog footer')?.prepend(link);

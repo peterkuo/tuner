@@ -123,7 +123,7 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   const file = './'+url.pathname.slice(new URL(self.registration.scope).pathname.length);
   if (request.mode==='navigate' && (file==='./' || file==='./index.html')) {
-    const mode = url.searchParams.get('__launch');
+    const mode = url.searchParams.get('from') === 'webApps' ? 'browser' : url.searchParams.get('__launch');
     event.respondWith(mode==='installed' ? openPage(installed) :
       mode==='browser' ? openPage(browser) : launch());
     return;

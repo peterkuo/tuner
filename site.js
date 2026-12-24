@@ -11,8 +11,15 @@ function updateCanonical() {
 }
 updateCanonical();
 document.getElementById('language').addEventListener('change',updateCanonical);
-const installedMode = navigator.standalone === true ||
-  (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches);
+const launchParams = new URLSearchParams(location.search);
+const fromWebApps = launchParams.get('from') === 'webApps';
+if (fromWebApps && location.protocol !== 'file:') {
+  const cleanUrl = new URL(location.href);
+  cleanUrl.searchParams.delete('from');
+  history.replaceState(history.state, '', cleanUrl.href);
+}
+const installedMode = !fromWebApps && (navigator.standalone === true ||
+  (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches));
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const button = document.getElementById('update');
   const status = document.getElementById('updateStatus');

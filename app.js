@@ -17,6 +17,21 @@ el('version').textContent = RELEASE;
 language.add(new Option('', 'auto'));
 for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
 
+function setRichText(node, text) {
+  node.replaceChildren();
+  const parts = String(text).split(/\*\*([^*]+)\*\*/g);
+  for (let i = 0; i < parts.length; i++) {
+    if (!parts[i]) continue;
+    if (i % 2 === 1) {
+      const strong = document.createElement('strong');
+      strong.textContent = parts[i];
+      node.append(strong);
+    } else {
+      node.append(document.createTextNode(parts[i]));
+    }
+  }
+}
+
 function translate() {
   const code = choice || detectLanguage(navigator.languages, navigator.language);
   t = messages[code];
@@ -26,7 +41,16 @@ function translate() {
   language.options[0].textContent = t.auto;
   language.value = choice || 'auto';
   for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
-  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  for (const node of document.querySelectorAll('[data-text]')) {
+    if (node.dataset.rich) setRichText(node, t[node.dataset.text]);
+    else node.textContent = t[node.dataset.text];
+  }
+  const shareStatus = el('shareStatus');
+  if (shareStatus?.dataset.statusKey) {
+    shareStatus.textContent = shareStatus.dataset.statusKey === 'shareFailed'
+      ? t.shareFailed + ' https://peterkuo.github.io/tuner/'
+      : t[shareStatus.dataset.statusKey];
+  }
   if (el('moreApps')) el('moreApps').setAttribute('aria-label', t.moreAppsLabel);
   render();
 }
@@ -44,7 +68,40 @@ language.onchange = () => {
   translate();
 };
 window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
-el('help').onclick = () => dialog.showModal();
+el('help').onclick = () => {
+  const shareStatus = el('shareStatus');
+  if (shareStatus) { delete shareStatus.dataset.statusKey; shareStatus.textContent = ''; }
+  dialog.showModal();
+};
+
+const shareBtn = el('share');
+if (shareBtn) {
+  shareBtn.onclick = async () => {
+    const shareUrl = 'https://peterkuo.github.io/tuner/';
+    const shareStatus = el('shareStatus');
+    const showStatus = key => {
+      if (!shareStatus) return;
+      shareStatus.dataset.statusKey = key;
+      shareStatus.textContent = key === 'shareFailed' ? t.shareFailed + ' ' + shareUrl : t[key];
+    };
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: homeNames[document.documentElement.lang] || 'Tuner', url: shareUrl });
+        return;
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+      }
+    }
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareUrl);
+        showStatus('shareCopied');
+        return;
+      }
+    } catch {}
+    showStatus('shareFailed');
+  };
+}
 
 // Both the needle and ticks use the same circular scale, in cents.
 const tall = matchMedia('(max-aspect-ratio: 13/20)');
@@ -188,7 +245,8 @@ mic.onclick = async () => {
     }});
     if (session !== active) return stream.getTracks().forEach(track=>track.stop());
     active.stream = stream;
-    stream.getAudioTracks()[0].onended = () => { if (session === active) stop('failed'); };
+    const track = stream.getAudioTracks()[0];
+    if (track) track.onended = () => { if (session === active) stop('failed'); };
     const analyser = ctx.createAnalyser();
     analyser.fftSize = 2 ** Math.ceil(Math.log2(ctx.sampleRate * 0.08));
     const samples = new Float32Array(analyser.fftSize);
@@ -225,6 +283,7 @@ mic.onclick = async () => {
 speaker.onclick = async () => {
   if (tone) return stop();
   stop();
+  if (!AudioEngine) return stop('audioError');
   const active = tone = {};
   try {
     const ctx = active.ctx = new AudioEngine();

@@ -1,4 +1,4 @@
-# webTuner 體感穩定性測試
+# tuner 體感穩定性測試
 
 對照 [v002](https://github.com/peterkuo/webTuner/commit/9694275568ca56dc7732c27bc479cffd1c2df5fe) 與本次修改。目標是長音好讀、微調能跟上、換音時不讓指針掃過「已調準」。維持每 40 ms 分析一次、四捨五入後 ±3 音分亮綠。
 

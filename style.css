@@ -40,7 +40,7 @@ header,form,.controls,.calibration,.indicators,.pitch,.numbers {
   align-items: center;
 }
 header { gap: 14px; padding-inline: 2px }
-strong { font-size: 24px; letter-spacing: -.9px; font-weight: 650 }
+header strong { font-size: 24px; letter-spacing: -.9px; font-weight: 650 }
 .version-line { margin-inline-end:auto; display:inline-flex; align-items:baseline; gap:.35em; white-space:nowrap; user-select:text; -webkit-user-select:text; font: 14px ui-monospace,monospace }
 #version { color: #5f635c; font: inherit }
 .credit { color: #6a6d67; font: inherit }
@@ -180,8 +180,12 @@ select { position:absolute; inset:0; width:100%; height:100%; opacity:0; font-si
 #mic[aria-pressed=true] svg { display:none }
 #mic[aria-pressed=true]::before { content:""; width:15px; height:15px; background:white; border-radius: 3px }
 dialog { width:min(92vw,480px); max-height:84dvh; padding:0 24px 26px; border:0; border-radius:24px; background:#f8f7f2; color:inherit; line-height:1.5 }
+dialog strong { font-weight:700 }
 dialog::backdrop { background:#20261e66 }
 form { position:sticky; top:0; background:#f8f7f2; justify-content:space-between; padding:14px 0; border-bottom:1px solid #d1d0c9 }
+.share-row { margin:14px 0 4px }
+#share { width:100%; min-height:44px; padding:10px 14px; font:inherit; font-weight:600; border-radius:12px; box-shadow:inset 0 1px 1px #fff, 0 2px #c4c1b7, 0 3px 4px #57513f22 }
+#shareStatus:not(:empty) { display:block; margin:6px 0 0; font-size:.92em; color:#23604a; user-select:text; -webkit-user-select:text; overflow-wrap:anywhere }
 h2,h3 { margin:0; font-size:1.1em }
 h2 { font-size:1.4em }
 h3 { margin-block:1em 0 }
@@ -233,7 +237,7 @@ pre { white-space:pre-wrap }
   header { gap: 6px; padding-inline: 0 }
   .fork { width: 26px; margin: 0 -4px 0 -4px }
   .version-line { font-size: 12.5px }
-  strong { font-size:20px }
+  header strong { font-size:20px }
   .controls { --key:48px; gap:14px }
 }
 @media (orientation:landscape) and (max-height: 762px), (pointer: coarse) and (orientation: landscape) {

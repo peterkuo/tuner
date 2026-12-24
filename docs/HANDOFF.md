@@ -2,6 +2,19 @@
 
 > 本專案原名 `webTuner`，於 `v011` 更名為 `tuner`（正式網址 `https://peterkuo.github.io/tuner/`）。較早紀錄與儲存鍵保留原名。
 
+## v014 專家自主收斂（R053 分享鍵、R037 清單入口、R034 重點加粗與穩定性修補，待確認 git & gh）
+
+- **現況**：依使用者指示以專家角度自行拍板不影響既有操作流程的項目並完成 `v014` 實作與驗證（尚未提交 Git／推送 Pages）。
+- **本輪修改摘要**：
+  - **R053 分享按鈕**：`tuner` 歸類為個人即時工具，於「？」說明頁頂端新增 `#share`（18 語系、≥ 44px），優先呼叫原生 `navigator.share`、不支援時自動改複製官方網址 `https://peterkuo.github.io/tuner/` 並顯示狀態（或可選取網址備援），不增加主畫面按鍵。
+  - **R037 清單入口模式**：`sw.js` 辨識 `?from=webApps` 一律走 `browser` 快取；`site.js` 據此強制停用 `installedMode`（隱藏手動更新鍵、維持瀏覽器自動查版說明）並以 `history.replaceState` 清除網址中的 `from` 參數（不寫入偏好）。
+  - **R034 說明重點加粗**：18 語系 `usage` / `privacy` / `sound` 標記關鍵動作與條件，由 `app.js` 安全 DOM 解析為 `<strong>`（無 `innerHTML`），並將 `style.css` 原全域 `strong` 限定為 `header strong` 避免影響說明內文。
+  - **穩定性與舊名清理**：`app.js` 補齊空音軌與缺 `AudioContext` 保護；`tools/history.mjs` 新封存下載檔名改為 `tuner-`（保留 `archive:webTuner:` 隔離鍵相容舊版）；`docs/RIGHTS.md`、`HISTORY.md`、`MEASUREMENTS.md` 標題統一改為 `tuner`。
+  - **不變更之設計判斷**：參考 #431 的 `max-height: 762px` 雙欄斷點保留現況（避免矮螢幕／13 吋筆電橫向出現捲動）；頂列 `44×44` 圓形地球 `#language` 按鈕維持擬真機身配置（已立案 `R071`）。
+  - **單檔與測試**：編版 `version.js`（`v013` → `v014`）、重建 `offline.html`，於 `tools/verify.mjs` 新增 R037 / R053 / R034 自動化測試。
+- **測試指令**：`node tools/offline.mjs`、`node --test tools/verify.mjs tools/pitch.test.mjs`、`node tools/preview.mjs 4189`。
+- **下一步**：待使用者確認是否 `git & gh` 發布 `v014`（連同公開目錄 `webApps` 與 Local 清單一次同步）；真機實測清單維持於下方既有項目。
+
 ## v013 規範檢查、R042 補齊與發布收尾
 
 - **現況**：已於 `v013` 補齊 R042 頂列純文字署名與「？」底部 `/webApps/` 18 語系連結、修復 `320×568` 窄螢幕頂列撐寬、建立 [KNOWLEDGE.md](KNOWLEDGE.md)，並獲授權執行本機 Git 提交、GitHub Pages 發布與兩份清單同步。

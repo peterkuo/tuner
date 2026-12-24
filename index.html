@@ -105,9 +105,13 @@
       <h2 id="guide" data-text="help">Help</h2>
       <button class="round" id="close" aria-label="Close">×</button>
     </form>
-    <p data-text="usage"></p>
-    <p data-text="privacy"></p>
-    <p data-text="sound"></p>
+    <div class="share-row">
+      <button id="share" type="button" data-text="share">Share this app</button>
+      <span id="shareStatus" role="status"></span>
+    </div>
+    <p data-text="usage" data-rich="1"></p>
+    <p data-text="privacy" data-rich="1"></p>
+    <p data-text="sound" data-rich="1"></p>
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <p data-text="browserUpdates"></p>
