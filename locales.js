@@ -1146,3 +1146,24 @@ for (const [code, labels] of Object.entries({
     "sound": "ใช้ **−** และ **+** ปรับ **A4 (415–466 Hz)** ปุ่ม**ลำโพง**จะปิดไมโครโฟนแล้วเล่น A4 นาน 3 วินาที ตรวจสอบระดับเสียงและโหมดปิดเสียง"
   }
 })) Object.assign(messages[code], labels);
+
+for (const [code, labels] of Object.entries({
+  "en": { "crashText": "Something went wrong.", "crashReload": "Reload", "crashReset": "Reset settings" },
+  "zh-TW": { "crashText": "發生未預期的錯誤。", "crashReload": "重新載入", "crashReset": "重設設定" },
+  "zh-CN": { "crashText": "发生意外错误。", "crashReload": "重新加载", "crashReset": "重置设置" },
+  "ja": { "crashText": "予期しないエラーが発生しました。", "crashReload": "再読み込み", "crashReset": "設定をリセット" },
+  "ko": { "crashText": "예기치 않은 오류가 발생했습니다.", "crashReload": "새로고침", "crashReset": "설정 초기화" },
+  "es": { "crashText": "Ocurrió un error inesperado.", "crashReload": "Recargar", "crashReset": "Restablecer ajustes" },
+  "pt": { "crashText": "Ocorreu um erro inesperado.", "crashReload": "Recarregar", "crashReset": "Redefinir ajustes" },
+  "fr": { "crashText": "Une erreur inattendue s’est produite.", "crashReload": "Recharger", "crashReset": "Réinitialiser" },
+  "de": { "crashText": "Ein unerwarteter Fehler ist aufgetreten.", "crashReload": "Neu laden", "crashReset": "Einstellungen zurücksetzen" },
+  "it": { "crashText": "Si è verificato un errore imprevisto.", "crashReload": "Ricarica", "crashReset": "Reimposta" },
+  "ru": { "crashText": "Произошла непредвиденная ошибка.", "crashReload": "Перезагрузить", "crashReset": "Сбросить настройки" },
+  "tr": { "crashText": "Beklenmeyen bir hata oluştu.", "crashReload": "Yeniden yükle", "crashReset": "Ayarları sıfırla" },
+  "ar": { "crashText": "حدث خطأ غير متوقع.", "crashReload": "إعادة التحميل", "crashReset": "إعادة ضبط الإعدادات" },
+  "hi": { "crashText": "कोई अनपेक्षित त्रुटि हुई।", "crashReload": "रीलोड करें", "crashReset": "सेटिंग्स रीसेट करें" },
+  "bn": { "crashText": "একটি অপ্রত্যাশিত ত্রুটি হয়েছে।", "crashReload": "রিলোড করুন", "crashReset": "সেটিংস রিসেট করুন" },
+  "id": { "crashText": "Terjadi kesalahan tak terduga.", "crashReload": "Muat ulang", "crashReset": "Reset pengaturan" },
+  "vi": { "crashText": "Đã xảy ra lỗi ngoài ý muốn.", "crashReload": "Tải lại", "crashReset": "Đặt lại cài đặt" },
+  "th": { "crashText": "เกิดข้อผิดพลาดที่ไม่คาดคิด", "crashReload": "โหลดใหม่", "crashReset": "รีเซ็ตการตั้งค่า" }
+})) Object.assign(messages[code], labels);

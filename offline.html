@@ -6,6 +6,9 @@
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#eceae3">
   <meta name="description" content="Tune one note at a time with a chromatic needle tuner for phones, tablets and desktops. Adjustable A4, reference tone and offline use.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Tuner · Chromatic Tuner">
+  <meta property="og:description" content="Tune one note at a time with a chromatic needle tuner for phones, tablets and desktops. Adjustable A4, reference tone and offline use.">
   <title>Tuner · Chromatic Tuner</title>
   <meta name="apple-mobile-web-app-title" content="Tuner">
   <meta name="application-name" content="Tuner">
@@ -20,11 +23,22 @@
 }
 * { box-sizing: border-box }
 :root {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
-  color: #363934;
-  background: #deded8;
+  --bg: #deded8;
+  --surface: #f8f7f2;
+  --ink: #363934;
+  --accent: #c64520;
+  --line: #c5c3b9;
+  --radius: 16px;
+  --tap-min: 44px;
   --paper: #eceae3;
-  --orange: #c64520;
+  --orange: var(--accent);
+  --ok: #13603d;
+  --ok-soft: #206150;
+  --focus: #256b87;
+  --muted: #555952;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
 }
 body {
   margin: 0;
@@ -41,7 +55,7 @@ main {
   display: grid;
   gap: 24px;
   grid-template-rows: auto 1fr auto;
-  border: 1px solid #c5c3b9;
+  border: 1px solid var(--line);
   border-radius: 42px;
   background: linear-gradient(135deg,#f9f8f3 0%,#f0efe8 50%,#e8e6de);
   box-shadow: inset 1px 2px 3px #fff, inset -2px -3px 4px #b2ac9c55,
@@ -55,8 +69,8 @@ header,form,.controls,.calibration,.indicators,.pitch,.numbers {
 header { gap: 14px; padding-inline: 2px }
 header strong { font-size: 24px; letter-spacing: -.9px; font-weight: 650 }
 .version-line { margin-inline-end:auto; display:inline-flex; align-items:baseline; gap:.35em; white-space:nowrap; user-select:text; -webkit-user-select:text; font: 14px ui-monospace,monospace }
-#version { color: #5f635c; font: inherit }
-.credit { color: #6a6d67; font: inherit }
+#version { color: var(--muted); font: inherit }
+.credit { color: var(--muted); font: inherit }
 svg { display:block; width: 25px; fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; stroke-width:1.9 }
 .fork { width: 30px; stroke-width: 3.7; margin: 0 -10px 0 -4px; color:var(--orange) }
 button,select { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation }
@@ -66,21 +80,22 @@ button,.round {
   align-items: center;
   border: 1px solid #c3c0b5;
   padding: 0;
-  border-radius: 16px;
+  border-radius: var(--radius);
   background: linear-gradient(#fffefa,#eeece5);
   box-shadow: inset 0 2px 2px #fff, 0 3px #c4c1b7, 0 4px 1px #a6a397, 0 6px 7px #5b564628;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
+  transition: filter 140ms ease, box-shadow 120ms ease;
 }
 button:active:not(:disabled),#tone[aria-pressed=true] {
   transform: translateY(3px);
   box-shadow: inset 0 2px 4px #74684f33,0 1px #a39d90;
 }
 button:disabled { opacity: .5; cursor: default }
-button:focus-visible,label:focus-within,a:focus-visible { outline: 3px solid #256b87; outline-offset: 4px }
+button:focus-visible,label:focus-within,a:focus-visible,summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px }
 .round {
-  width: 44px;
-  height: 44px;
+  width: var(--tap-min);
+  height: var(--tap-min);
   border-radius: 50%;
   position: relative;
   font-size: 23px;
@@ -88,7 +103,7 @@ button:focus-visible,label:focus-within,a:focus-visible { outline: 3px solid #25
   box-shadow: inset 0 1px 1px white,0 2px #cbc8bd,0 3px 4px #57513f33;
 }
 .round svg { width: 23px; stroke-width: 1.65 }
-select { position:absolute; inset:0; width:100%; height:100%; opacity:0; font-size:16px }
+select { position:absolute; inset:-1px; width:calc(100% + 2px); height:calc(100% + 2px); opacity:0; font-size:16px }
 .bezel {
   display: grid;
   padding: 8px;
@@ -169,17 +184,17 @@ select { position:absolute; inset:0; width:100%; height:100%; opacity:0; font-si
 :is([data-state=listen],[data-state=pending],[data-state=playing]) #frequency { visibility:hidden }
 .controls { gap: 18px; margin-top: 4px; --key: 68px }
 .calibration { gap: 14px; margin-right:auto; font-size:18px; font-weight:500; white-space:nowrap }
-.calibration span { color: #60635c; margin-right:.15em }
+.calibration span { color: var(--muted); margin-right:.15em }
 .calibration b { font-size: 24px; font-variant-numeric: tabular-nums }
 .calibration button,#tone { width:var(--key); height:var(--key); font-size: 34px }
 #tone svg { width: 29px }
 #tone[aria-pressed=true] { color:var(--orange) }
 #mic {
-  background: linear-gradient(#ed7242,#dd5425);
-  border-color: #bf471b;
-  box-shadow: inset 0 2px 2px #ffbc93,0 3px #bb411a,0 5px #9e391b,0 7px 8px #94371644;
+  background: linear-gradient(#d65020,#b83b14);
+  border-color: #a83412;
+  box-shadow: inset 0 2px 2px #f7ab82,0 3px #9e3212,0 5px #84290f,0 7px 8px #7a260f44;
   color: #fff;
-  text-shadow: 0 1px 2px #85321299;
+  text-shadow: 0 1px 2px #6b210b99;
   font-size: 21px;
   font-weight: 650;
   gap: 10px;
@@ -192,22 +207,69 @@ select { position:absolute; inset:0; width:100%; height:100%; opacity:0; font-si
 #mic[aria-pressed=true] { background: linear-gradient(#536057,#39453d); border-color:#38433b; box-shadow: inset 0 2px 2px #849185,0 3px #303b32,0 5px #252e27,0 7px 8px #5554 }
 #mic[aria-pressed=true] svg { display:none }
 #mic[aria-pressed=true]::before { content:""; width:15px; height:15px; background:white; border-radius: 3px }
-dialog { width:min(92vw,480px); max-height:84dvh; padding:0 24px 26px; border:0; border-radius:24px; background:#f8f7f2; color:inherit; line-height:1.5 }
+dialog { width:min(92vw,480px); max-height:84dvh; padding:0 24px 26px; border:1px solid var(--line); border-radius:24px; background:var(--surface); color:inherit; line-height:1.55; box-shadow:0 22px 48px -18px #1f251e55 }
 dialog strong { font-weight:700 }
 dialog::backdrop { background:#20261e66 }
-form { position:sticky; top:0; background:#f8f7f2; justify-content:space-between; padding:14px 0; border-bottom:1px solid #d1d0c9 }
-.share-row { margin:14px 0 4px }
-#share { width:100%; min-height:44px; padding:10px 14px; font:inherit; font-weight:600; border-radius:12px; box-shadow:inset 0 1px 1px #fff, 0 2px #c4c1b7, 0 3px 4px #57513f22 }
+form { position:sticky; top:0; background:var(--surface); justify-content:space-between; padding:14px 0; border-bottom:1px solid #d1d0c9; z-index:1 }
+.share-row { margin:14px 0 6px }
+#share { width:100%; min-height:var(--tap-min); padding:10px 14px; gap:8px; font:inherit; font-weight:600; border-radius:12px; box-shadow:inset 0 1px 1px #fff, 0 2px #c4c1b7, 0 3px 4px #57513f22 }
+#share svg { width:18px; height:18px; stroke-width:2; flex-shrink:0 }
 #shareStatus:not(:empty) { display:block; margin:6px 0 0; font-size:.92em; color:#23604a; user-select:text; -webkit-user-select:text; overflow-wrap:anywhere }
 h2,h3 { margin:0; font-size:1.1em }
 h2 { font-size:1.4em }
 h3 { margin-block:1em 0 }
 h3+p { margin-top:.2em }
-a { color:#23604a; display:inline-block; padding:8px 0 }
-#moreApps { display:inline-flex; align-items:center; min-height:44px; padding:10px 0 }
-#offline { font-weight:600 }
-footer { display:flex; flex-direction:column; align-items:flex-start; font-size:14px; color:#565951; border-top:1px solid #ccc }
-pre { white-space:pre-wrap }
+a { color:#23604a; display:inline-flex; align-items:center; min-height:var(--tap-min); padding:8px 0 }
+#moreApps { padding:10px 0 }
+#offline { font-weight:600; gap:.4em; flex-wrap:wrap }
+footer { display:flex; flex-direction:column; align-items:flex-start; font-size:14px; color:#565951; border-top:1px solid #ccc; margin-top:14px; padding-top:6px }
+pre { white-space:pre-wrap; overflow-wrap:anywhere }
+.toast {
+  position:fixed;
+  left:50%;
+  bottom:max(22px, env(safe-area-inset-bottom));
+  transform:translate(-50%, 10px);
+  max-width:min(90vw, 360px);
+  padding:10px 18px;
+  border-radius:999px;
+  background:#29352d;
+  color:var(--surface);
+  font-size:.94rem;
+  font-weight:550;
+  line-height:1.3;
+  box-shadow:0 10px 24px -6px #18201966;
+  pointer-events:none;
+  opacity:0;
+  z-index:20;
+  transition:opacity 180ms ease, transform 180ms ease;
+}
+.toast.show { opacity:1; transform:translate(-50%, 0) }
+.toast[hidden] { display:none }
+.crash-banner[hidden] { display:none }
+.crash-banner {
+  position:fixed;
+  left:50%;
+  bottom:max(14px, env(safe-area-inset-bottom));
+  transform:translateX(-50%);
+  width:min(calc(100% - 24px), 540px);
+  padding:12px 14px;
+  border:1px solid #a83412;
+  border-radius:16px;
+  background:var(--surface);
+  color:var(--ink);
+  box-shadow:0 14px 32px -10px #1f251e66;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px;
+  z-index:30;
+  font-size:.95rem;
+}
+.crash-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-inline-start:auto }
+.crash-actions button { min-height:var(--tap-min); min-width:var(--tap-min); padding:0 12px; font-size:.9rem; font-weight:600; border-radius:12px; box-shadow:none }
+#crashReload { background:var(--accent); border-color:#a83412; color:#fff }
+#crashDismiss { font-size:1.3rem; font-weight:500; padding:0 }
 @media (max-width: 800px), (max-height: 762px), (pointer: coarse) and (orientation: portrait) {
   body { padding:0 }
   main {
@@ -290,10 +352,23 @@ pre { white-space:pre-wrap }
   .numbers { margin-bottom: 2vh }
   #dial { width:min(100%,106dvh) }
 }
+@media (hover: hover) {
+  button:hover:not(:disabled), .round:hover { filter: brightness(1.03) }
+  #mic:hover:not(:disabled) { filter: brightness(1.06) }
+  a:hover { text-decoration-thickness: 2px }
+}
 @media (prefers-reduced-motion: no-preference) {
   #needle { transition:d 90ms linear }
   #signal i { transition:opacity 180ms ease-out }
   #signal i.on { transition-duration:60ms }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Keep both rows within reach when browser chrome shortens the viewport. */
@@ -412,7 +487,10 @@ pre { white-space:pre-wrap }
       <button class="round" id="close" aria-label="Close">×</button>
     </form>
     <div class="share-row">
-      <button id="share" type="button" data-text="share">Share this app</button>
+      <button id="share" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.7"/><circle cx="6" cy="12" r="2.7"/><circle cx="18" cy="19" r="2.7"/><path d="M8.5 13.4l7 4.2M15.5 6.4l-7 4.2"/></svg>
+        <span data-text="share">Share this app</span>
+      </button>
       <span id="shareStatus" role="status"></span>
     </div>
     <p data-text="usage" data-rich="1"></p>
@@ -444,9 +522,18 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details>
       <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore more TaiOne apps ↗</a>
     </footer>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
   </dialog>
+  <div id="crashBanner" class="crash-banner" role="alert" hidden>
+    <span id="crashText" data-text="crashText">Something went wrong.</span>
+    <div class="crash-actions">
+      <button id="crashReload" type="button" data-text="crashReload">Reload</button>
+      <button id="crashReset" type="button" data-text="crashReset">Reset settings</button>
+      <button id="crashDismiss" type="button" aria-label="Close">×</button>
+    </div>
+  </div>
 <script>
-const RELEASE = 'v014';
+const RELEASE = 'v015';
 </script>
 <script>
 'use strict';
@@ -1597,6 +1684,27 @@ for (const [code, labels] of Object.entries({
     "sound": "ใช้ **−** และ **+** ปรับ **A4 (415–466 Hz)** ปุ่ม**ลำโพง**จะปิดไมโครโฟนแล้วเล่น A4 นาน 3 วินาที ตรวจสอบระดับเสียงและโหมดปิดเสียง"
   }
 })) Object.assign(messages[code], labels);
+
+for (const [code, labels] of Object.entries({
+  "en": { "crashText": "Something went wrong.", "crashReload": "Reload", "crashReset": "Reset settings" },
+  "zh-TW": { "crashText": "發生未預期的錯誤。", "crashReload": "重新載入", "crashReset": "重設設定" },
+  "zh-CN": { "crashText": "发生意外错误。", "crashReload": "重新加载", "crashReset": "重置设置" },
+  "ja": { "crashText": "予期しないエラーが発生しました。", "crashReload": "再読み込み", "crashReset": "設定をリセット" },
+  "ko": { "crashText": "예기치 않은 오류가 발생했습니다.", "crashReload": "새로고침", "crashReset": "설정 초기화" },
+  "es": { "crashText": "Ocurrió un error inesperado.", "crashReload": "Recargar", "crashReset": "Restablecer ajustes" },
+  "pt": { "crashText": "Ocorreu um erro inesperado.", "crashReload": "Recarregar", "crashReset": "Redefinir ajustes" },
+  "fr": { "crashText": "Une erreur inattendue s’est produite.", "crashReload": "Recharger", "crashReset": "Réinitialiser" },
+  "de": { "crashText": "Ein unerwarteter Fehler ist aufgetreten.", "crashReload": "Neu laden", "crashReset": "Einstellungen zurücksetzen" },
+  "it": { "crashText": "Si è verificato un errore imprevisto.", "crashReload": "Ricarica", "crashReset": "Reimposta" },
+  "ru": { "crashText": "Произошла непредвиденная ошибка.", "crashReload": "Перезагрузить", "crashReset": "Сбросить настройки" },
+  "tr": { "crashText": "Beklenmeyen bir hata oluştu.", "crashReload": "Yeniden yükle", "crashReset": "Ayarları sıfırla" },
+  "ar": { "crashText": "حدث خطأ غير متوقع.", "crashReload": "إعادة التحميل", "crashReset": "إعادة ضبط الإعدادات" },
+  "hi": { "crashText": "कोई अनपेक्षित त्रुटि हुई।", "crashReload": "रीलोड करें", "crashReset": "सेटिंग्स रीसेट करें" },
+  "bn": { "crashText": "একটি অপ্রত্যাশিত ত্রুটি হয়েছে।", "crashReload": "রিলোড করুন", "crashReset": "সেটিংস রিসেট করুন" },
+  "id": { "crashText": "Terjadi kesalahan tak terduga.", "crashReload": "Muat ulang", "crashReset": "Reset pengaturan" },
+  "vi": { "crashText": "Đã xảy ra lỗi ngoài ý muốn.", "crashReload": "Tải lại", "crashReset": "Đặt lại cài đặt" },
+  "th": { "crashText": "เกิดข้อผิดพลาดที่ไม่คาดคิด", "crashReload": "โหลดใหม่", "crashReset": "รีเซ็ตการตั้งค่า" }
+})) Object.assign(messages[code], labels);
 </script>
 <script>
 // Generated by tools/home.mjs from tools/directory-names.json.
@@ -1780,21 +1888,114 @@ if (typeof module !== 'undefined') module.exports = { createDetector, createTrac
 'use strict';
 
 const el = id => document.getElementById(id);
+const prefsKey = 'webTuner.prefs';
 const storageKey = 'webTuner.language';
+const a4Key = 'webTuner.a4';
+const PREFS_SCHEMA = 1;
 const language = el('language');
 const dialog = document.querySelector('dialog');
 const mic = el('mic'), speaker = el('tone');
-let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
-let reference = 440;
-try {
-  choice ||= matchLanguage(localStorage.getItem(storageKey));
-  const saved = Number(localStorage.getItem('webTuner.a4'));
-  if (Number.isInteger(saved) && saved >= 415 && saved <= 466) reference = saved;
-} catch {}
-let t, session, tone, frequency, error;
+
+function readPrefs() {
+  let savedLang = null;
+  let savedA4 = 440;
+  let hasSchemaPrefs = false;
+  try {
+    const raw = localStorage.getItem(prefsKey);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object' && parsed.schemaVersion === PREFS_SCHEMA) {
+        hasSchemaPrefs = true;
+        savedLang = matchLanguage(parsed.language);
+        const num = Number(parsed.a4);
+        if (Number.isInteger(num) && num >= 415 && num <= 466) savedA4 = num;
+      }
+    }
+  } catch {}
+  if (!hasSchemaPrefs) {
+    try {
+      savedLang = matchLanguage(localStorage.getItem(storageKey));
+      const legacy = Number(localStorage.getItem(a4Key));
+      if (Number.isInteger(legacy) && legacy >= 415 && legacy <= 466) savedA4 = legacy;
+    } catch {}
+  }
+  return { language: savedLang, a4: savedA4 };
+}
+
+function writePrefs() {
+  try {
+    localStorage.setItem(prefsKey, JSON.stringify({
+      schemaVersion: PREFS_SCHEMA,
+      language: choice || null,
+      a4: reference
+    }));
+  } catch {}
+  try {
+    if (choice) localStorage.setItem(storageKey, choice);
+    else localStorage.removeItem(storageKey);
+  } catch {}
+  try {
+    localStorage.setItem(a4Key, String(reference));
+  } catch {}
+}
+
+function resetPrefs() {
+  for (const key of [prefsKey, storageKey, a4Key]) {
+    try { localStorage.removeItem(key); } catch {}
+  }
+}
+
+const initialPrefs = readPrefs();
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang')) || initialPrefs.language;
+let reference = initialPrefs.a4;
+let t, session, tone, frequency, error, toastTimer, toastFadeTimer;
 el('version').textContent = RELEASE;
 language.add(new Option('', 'auto'));
 for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
+
+function showCrashBanner() {
+  try { if (typeof stop === 'function') stop(); } catch {}
+  const banner = el('crashBanner');
+  if (!banner) return;
+  if (t) {
+    if (el('crashText')) el('crashText').textContent = t.crashText;
+    if (el('crashReload')) el('crashReload').textContent = t.crashReload;
+    if (el('crashReset')) el('crashReset').textContent = t.crashReset;
+    if (el('crashDismiss')) el('crashDismiss').setAttribute('aria-label', t.close);
+  }
+  banner.hidden = false;
+}
+window.addEventListener('error', event => {
+  if (event?.target && event.target !== window) return;
+  if (!event?.error && !event?.message) return;
+  showCrashBanner();
+});
+window.addEventListener('unhandledrejection', event => {
+  if (event?.reason?.name === 'AbortError') return;
+  showCrashBanner();
+});
+if (el('crashReload')) el('crashReload').onclick = () => location.reload();
+if (el('crashReset')) el('crashReset').onclick = () => { resetPrefs(); location.reload(); };
+if (el('crashDismiss')) el('crashDismiss').onclick = () => { el('crashBanner').hidden = true; };
+
+function showToast(key) {
+  const toast = el('toast');
+  if (!toast || !t) return;
+  clearTimeout(toastTimer);
+  clearTimeout(toastFadeTimer);
+  toast.dataset.toastKey = key;
+  toast.textContent = t[key];
+  toast.hidden = false;
+  toast.getBoundingClientRect();
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show');
+    toastFadeTimer = setTimeout(() => {
+      toast.hidden = true;
+      delete toast.dataset.toastKey;
+    }, 220);
+  }, 1800);
+}
 
 function setRichText(node, text) {
   node.replaceChildren();
@@ -1820,6 +2021,7 @@ function translate() {
   language.options[0].textContent = t.auto;
   language.value = choice || 'auto';
   for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
+  if (el('crashDismiss')) el('crashDismiss').setAttribute('aria-label', t.close);
   for (const node of document.querySelectorAll('[data-text]')) {
     if (node.dataset.rich) setRichText(node, t[node.dataset.text]);
     else node.textContent = t[node.dataset.text];
@@ -1830,15 +2032,16 @@ function translate() {
       ? t.shareFailed + ' https://peterkuo.github.io/tuner/'
       : t[shareStatus.dataset.statusKey];
   }
+  const toast = el('toast');
+  if (toast && !toast.hidden && toast.dataset.toastKey) {
+    toast.textContent = t[toast.dataset.toastKey];
+  }
   if (el('moreApps')) el('moreApps').setAttribute('aria-label', t.moreAppsLabel);
   render();
 }
 language.onchange = () => {
   choice = matchLanguage(language.value);
-  try {
-    if (choice) localStorage.setItem(storageKey, choice);
-    else localStorage.removeItem(storageKey);
-  } catch {}
+  writePrefs();
   if (location.protocol !== 'file:') {
     const url = new URL(location.href);
     url.searchParams.delete('lang');
@@ -1852,17 +2055,31 @@ el('help').onclick = () => {
   if (shareStatus) { delete shareStatus.dataset.statusKey; shareStatus.textContent = ''; }
   dialog.showModal();
 };
+document.addEventListener('keydown', event => {
+  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (event.key !== '?' || dialog.open) return;
+  const target = event.target;
+  if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+  event.preventDefault();
+  el('help').click();
+});
 
 const shareBtn = el('share');
 if (shareBtn) {
   shareBtn.onclick = async () => {
     const shareUrl = 'https://peterkuo.github.io/tuner/';
     const shareStatus = el('shareStatus');
+    const clearStatus = () => {
+      if (!shareStatus) return;
+      delete shareStatus.dataset.statusKey;
+      shareStatus.textContent = '';
+    };
     const showStatus = key => {
       if (!shareStatus) return;
       shareStatus.dataset.statusKey = key;
       shareStatus.textContent = key === 'shareFailed' ? t.shareFailed + ' ' + shareUrl : t[key];
     };
+    clearStatus();
     if (navigator.share) {
       try {
         await navigator.share({ title: homeNames[document.documentElement.lang] || 'Tuner', url: shareUrl });
@@ -1874,7 +2091,7 @@ if (shareBtn) {
     try {
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(shareUrl);
-        showStatus('shareCopied');
+        showToast('shareCopied');
         return;
       }
     } catch {}
@@ -1977,7 +2194,7 @@ function render(reposition = false) {
 
 function calibrate(delta) {
   reference = Math.min(466,Math.max(415,reference+delta));
-  try { localStorage.setItem('webTuner.a4',reference); } catch {}
+  writePrefs();
   if (tone) tone.osc.frequency.value = reference;
   if (session) session.reading = session.readNote(frequency, reference, performance.now());
   render();

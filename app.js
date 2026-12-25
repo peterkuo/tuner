@@ -1,21 +1,114 @@
 'use strict';
 
 const el = id => document.getElementById(id);
+const prefsKey = 'webTuner.prefs';
 const storageKey = 'webTuner.language';
+const a4Key = 'webTuner.a4';
+const PREFS_SCHEMA = 1;
 const language = el('language');
 const dialog = document.querySelector('dialog');
 const mic = el('mic'), speaker = el('tone');
-let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
-let reference = 440;
-try {
-  choice ||= matchLanguage(localStorage.getItem(storageKey));
-  const saved = Number(localStorage.getItem('webTuner.a4'));
-  if (Number.isInteger(saved) && saved >= 415 && saved <= 466) reference = saved;
-} catch {}
-let t, session, tone, frequency, error;
+
+function readPrefs() {
+  let savedLang = null;
+  let savedA4 = 440;
+  let hasSchemaPrefs = false;
+  try {
+    const raw = localStorage.getItem(prefsKey);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object' && parsed.schemaVersion === PREFS_SCHEMA) {
+        hasSchemaPrefs = true;
+        savedLang = matchLanguage(parsed.language);
+        const num = Number(parsed.a4);
+        if (Number.isInteger(num) && num >= 415 && num <= 466) savedA4 = num;
+      }
+    }
+  } catch {}
+  if (!hasSchemaPrefs) {
+    try {
+      savedLang = matchLanguage(localStorage.getItem(storageKey));
+      const legacy = Number(localStorage.getItem(a4Key));
+      if (Number.isInteger(legacy) && legacy >= 415 && legacy <= 466) savedA4 = legacy;
+    } catch {}
+  }
+  return { language: savedLang, a4: savedA4 };
+}
+
+function writePrefs() {
+  try {
+    localStorage.setItem(prefsKey, JSON.stringify({
+      schemaVersion: PREFS_SCHEMA,
+      language: choice || null,
+      a4: reference
+    }));
+  } catch {}
+  try {
+    if (choice) localStorage.setItem(storageKey, choice);
+    else localStorage.removeItem(storageKey);
+  } catch {}
+  try {
+    localStorage.setItem(a4Key, String(reference));
+  } catch {}
+}
+
+function resetPrefs() {
+  for (const key of [prefsKey, storageKey, a4Key]) {
+    try { localStorage.removeItem(key); } catch {}
+  }
+}
+
+const initialPrefs = readPrefs();
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang')) || initialPrefs.language;
+let reference = initialPrefs.a4;
+let t, session, tone, frequency, error, toastTimer, toastFadeTimer;
 el('version').textContent = RELEASE;
 language.add(new Option('', 'auto'));
 for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
+
+function showCrashBanner() {
+  try { if (typeof stop === 'function') stop(); } catch {}
+  const banner = el('crashBanner');
+  if (!banner) return;
+  if (t) {
+    if (el('crashText')) el('crashText').textContent = t.crashText;
+    if (el('crashReload')) el('crashReload').textContent = t.crashReload;
+    if (el('crashReset')) el('crashReset').textContent = t.crashReset;
+    if (el('crashDismiss')) el('crashDismiss').setAttribute('aria-label', t.close);
+  }
+  banner.hidden = false;
+}
+window.addEventListener('error', event => {
+  if (event?.target && event.target !== window) return;
+  if (!event?.error && !event?.message) return;
+  showCrashBanner();
+});
+window.addEventListener('unhandledrejection', event => {
+  if (event?.reason?.name === 'AbortError') return;
+  showCrashBanner();
+});
+if (el('crashReload')) el('crashReload').onclick = () => location.reload();
+if (el('crashReset')) el('crashReset').onclick = () => { resetPrefs(); location.reload(); };
+if (el('crashDismiss')) el('crashDismiss').onclick = () => { el('crashBanner').hidden = true; };
+
+function showToast(key) {
+  const toast = el('toast');
+  if (!toast || !t) return;
+  clearTimeout(toastTimer);
+  clearTimeout(toastFadeTimer);
+  toast.dataset.toastKey = key;
+  toast.textContent = t[key];
+  toast.hidden = false;
+  toast.getBoundingClientRect();
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show');
+    toastFadeTimer = setTimeout(() => {
+      toast.hidden = true;
+      delete toast.dataset.toastKey;
+    }, 220);
+  }, 1800);
+}
 
 function setRichText(node, text) {
   node.replaceChildren();
@@ -41,6 +134,7 @@ function translate() {
   language.options[0].textContent = t.auto;
   language.value = choice || 'auto';
   for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
+  if (el('crashDismiss')) el('crashDismiss').setAttribute('aria-label', t.close);
   for (const node of document.querySelectorAll('[data-text]')) {
     if (node.dataset.rich) setRichText(node, t[node.dataset.text]);
     else node.textContent = t[node.dataset.text];
@@ -51,15 +145,16 @@ function translate() {
       ? t.shareFailed + ' https://peterkuo.github.io/tuner/'
       : t[shareStatus.dataset.statusKey];
   }
+  const toast = el('toast');
+  if (toast && !toast.hidden && toast.dataset.toastKey) {
+    toast.textContent = t[toast.dataset.toastKey];
+  }
   if (el('moreApps')) el('moreApps').setAttribute('aria-label', t.moreAppsLabel);
   render();
 }
 language.onchange = () => {
   choice = matchLanguage(language.value);
-  try {
-    if (choice) localStorage.setItem(storageKey, choice);
-    else localStorage.removeItem(storageKey);
-  } catch {}
+  writePrefs();
   if (location.protocol !== 'file:') {
     const url = new URL(location.href);
     url.searchParams.delete('lang');
@@ -73,17 +168,31 @@ el('help').onclick = () => {
   if (shareStatus) { delete shareStatus.dataset.statusKey; shareStatus.textContent = ''; }
   dialog.showModal();
 };
+document.addEventListener('keydown', event => {
+  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (event.key !== '?' || dialog.open) return;
+  const target = event.target;
+  if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+  event.preventDefault();
+  el('help').click();
+});
 
 const shareBtn = el('share');
 if (shareBtn) {
   shareBtn.onclick = async () => {
     const shareUrl = 'https://peterkuo.github.io/tuner/';
     const shareStatus = el('shareStatus');
+    const clearStatus = () => {
+      if (!shareStatus) return;
+      delete shareStatus.dataset.statusKey;
+      shareStatus.textContent = '';
+    };
     const showStatus = key => {
       if (!shareStatus) return;
       shareStatus.dataset.statusKey = key;
       shareStatus.textContent = key === 'shareFailed' ? t.shareFailed + ' ' + shareUrl : t[key];
     };
+    clearStatus();
     if (navigator.share) {
       try {
         await navigator.share({ title: homeNames[document.documentElement.lang] || 'Tuner', url: shareUrl });
@@ -95,7 +204,7 @@ if (shareBtn) {
     try {
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(shareUrl);
-        showStatus('shareCopied');
+        showToast('shareCopied');
         return;
       }
     } catch {}
@@ -198,7 +307,7 @@ function render(reposition = false) {
 
 function calibrate(delta) {
   reference = Math.min(466,Math.max(415,reference+delta));
-  try { localStorage.setItem('webTuner.a4',reference); } catch {}
+  writePrefs();
   if (tone) tone.osc.frequency.value = reference;
   if (session) session.reading = session.readNote(frequency, reference, performance.now());
   render();

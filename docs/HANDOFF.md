@@ -2,7 +2,20 @@
 
 > 本專案原名 `webTuner`，於 `v011` 更名為 `tuner`（正式網址 `https://peterkuo.github.io/tuner/`）。較早紀錄與儲存鍵保留原名。
 
-## v014 專家自主收斂（R053 分享鍵、R037 清單入口、R034 重點加粗與穩定性修補，待確認 git & gh）
+## v015 R2 規範升級、UI 打磨、CI 與封存（已提交並發布）
+
+- **現況**：依最新 `webapp-kit` 規範（`d6540e5`）完成 `v015` 升級、UI/無障礙打磨、封存 `v014`（`history/v014.html`）、補齊 GitHub Actions CI 與 `tools/smoke.mjs`，並準備推送 `origin/main` 發布 GitHub Pages。**未修改 `webApps` 公開清單**（由協調者統一同步）。
+- **本輪升級與打磨摘要**：
+  - **四層 `docs/KNOWLEDGE.md`**：對齊 `webapp-kit/template/docs/KNOWLEDGE.md`（🎯 願景／憲法／真人原話 → 💡 給人看的技術真相與決策依據 → ⭐ 核心決策與踩坑 → 📥 近期收件區），保留全部既有憲法與決策，壓縮為精簡檔案（≤ 150 行）。
+  - **穩健性底線（防禦性前端）**：`app.js` 新增 `webTuner.prefs`（`schemaVersion: 1`）與 `readPrefs()` / `writePrefs()` / `resetPrefs()` 安全包裝（全 `try/catch`，遇損毀 JSON 安全降級，同時保留並雙寫舊鍵 `webTuner.language`、`webTuner.a4` 相容舊版及歷史封存隔離）；新增全域 `error` / `unhandledrejection` 逃生條 `#crashBanner`（18 語系，「重新載入」／「重設設定」／關閉按鈕，≥ 44×44px）；零外部執行期 CDN 依賴。
+  - **系列一致性、WCAG AA 與微互動**：`style.css` 補齊共用 CSS Design Tokens（`--bg`、`--surface`、`--ink`、`--accent`、`--line`、`--radius`、`--tap-min: 44px`）、`@media (prefers-reduced-motion: reduce)`、`:focus-visible`（含 `summary`）與 `@media (hover: hover)`；調深 `.credit`／`#version`／`.calibration span` 至 `#555952`（對比 ≥ 5.7:1）並將 `#mic` 漸層調整為 `#d65020 → #b83b14`（白字對比 4.18–5.72:1）；`#share` 加入內嵌圖示並升級為固定浮動不擠版 1.8 秒自動淡出 `#toast`（置於 `<dialog>` 內確保位於 top layer 之上，複製失敗仍保留可選取網址 `#shareStatus`）；補齊 `?` 快捷鍵開說明（搭配既有 `Esc` 與 `Ctrl/⌘+S`）；補齊 `og:type`、`og:title`、`og:description`（另於 `web:head` 補 `og:url`、`og:image`）。
+  - **Bug 修復**：修復 `<select id="language">` 因 `.round` 1px 邊框內縮造成實際觸控區僅 `42×42px` 的細節（改 `inset: -1px; width/height: calc(100% + 2px)`，恢復完整 `44×44px`）；修正 `docs/RIGHTS.md` 標題殘留舊名。
+  - **工具與 CI**：`tools/preview.mjs` 匯出 `isAllowedPreviewFile` 並支援埠號 `0`；新增 `tools/smoke.mjs` 與 `.github/workflows/verify.yml`（跑 `tools/verify.mjs`、`tools/pitch.test.mjs`、Playwright 煙霧測試與部署後 Pages 快檢）。
+  - **封存與單檔**：封存 `v014`（`7dd9423`）至 `history/v014.html` 與 `history/index.json`，編版 `v015` 並重建 `offline.html`。
+- **測試與驗收指令**：`node tools/offline.mjs`、`node --test tools/verify.mjs tools/pitch.test.mjs`（30/30 PASS）、`node tools/preview.mjs 0`、`node tools/smoke.mjs`（CI Playwright）、`node tools/smoke.mjs --url https://peterkuo.github.io/tuner/`。
+- **已知限制與待實機項目**：18 語系新增 `crashText`/`crashReload`/`crashReset` 與既有翻譯尚未經母語者校對；實機 iPhone、iPad（Safari／主畫面）與 Android 手機、平板（Chrome）之實際麥克風收音、樂器手感、喇叭音量、靜音鍵與跨版 SW 更新仍待真機確認。
+
+## v014 專家自主收斂（R053 分享鍵、R037 清單入口、R034 重點加粗與穩定性修補，已發布 `7dd9423`）
 
 - **現況**：依使用者指示以專家角度自行拍板不影響既有操作流程的項目並完成 `v014` 實作與驗證（尚未提交 Git／推送 Pages）。
 - **本輪修改摘要**：

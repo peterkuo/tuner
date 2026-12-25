@@ -183,6 +183,32 @@ test('R053 share button at Help top and R034 bold highlights in 18 languages', (
   }
 });
 
+test('R2 baseline: design tokens, reduced motion, OG meta, defensive prefs and escape hatch', () => {
+  const page = read('index.html');
+  const offline = read('offline.html');
+  const css = read('style.css');
+  const js = read('app.js');
+  for (const token of ['--bg:', '--surface:', '--ink:', '--accent:', '--line:', '--radius:', '--tap-min:']) {
+    assert.ok(css.includes(token), 'Missing token ' + token);
+  }
+  assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
+  assert.match(css, /:focus-visible/);
+  for (const prop of ['og:type', 'og:title', 'og:description']) {
+    assert.match(page, new RegExp(`property="${prop}"`), prop + ' in index.html');
+    assert.match(offline, new RegExp(`property="${prop}"`), prop + ' in offline.html');
+  }
+  assert.match(page, /property="og:url"/);
+  assert.match(page, /property="og:image"/);
+  assert.match(page, /id="toast"[\s\S]*?role="status"/);
+  assert.match(page, /id="crashBanner"[\s\S]*?role="alert"[\s\S]*?hidden/);
+  assert.match(js, /PREFS_SCHEMA\s*=\s*1/);
+  assert.match(js, /schemaVersion/);
+  assert.match(js, /window\.addEventListener\('error'/);
+  assert.match(js, /window\.addEventListener\('unhandledrejection'/);
+  assert.match(js, /event\.key !== '\?'/);
+  assert.doesNotMatch(js + css, /fonts\.googleapis|cdn\.jsdelivr|unpkg\.com|cdnjs\.cloudflare/i);
+});
+
 test('one public GoatCounter visit, isolated from private URLs and offline use', () => {
   const entry = 'https://peterkuo.github.io/tuner/';
   const code = read('site.js').split('// Count public page visits only.')[1].split('// End page count.')[0];

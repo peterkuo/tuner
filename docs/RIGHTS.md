@@ -5,7 +5,7 @@
 | 內容與來源 | 權利人與授權 | 修改與散布條件 | 聲明 |
 | --- | --- | --- | --- |
 | 本機 webapp-kit 的靜態網站、共用語系及工具 | TaiOne，MIT | 依專案改寫。商用、修改和散布時保留完整聲明 | 根目錄 LICENSE、單檔內 MIT 全文 |
-| webTuner 偵測程式、表頭與按鍵 SVG、圖示生成程式及其 PNG、翻譯、測試、文件 | 本專案自製，TaiOne，MIT | 同上 | LICENSE、單檔、README |
+| tuner（原名 webTuner）偵測程式、表頭與按鍵 SVG、圖示生成程式及其 PNG、翻譯、測試、文件 | 本專案自製，TaiOne，MIT | 同上 | LICENSE、單檔、README |
 | 基準音、合成測試波形 | Web Audio 或數學函數即時產生 | 無外部錄音或音色檔 | 程式內生成 |
 | [Wavebase](https://github.com/cluesurf/wavebase) 電吉他及貝斯 | cluesurf 專案標示 public domain | 限本機比較，沒有收錄音檔 | [測試紀錄](MEASUREMENTS.md) |
 | [Versilian Community Sample Library](https://github.com/sgossner/VCSL) 管樂器、豎琴、鋼琴 | Versilian Studios，CC0 1.0 | 限本機比較，沒有收錄音檔 | [測試紀錄](MEASUREMENTS.md) |
