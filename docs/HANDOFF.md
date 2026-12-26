@@ -2,6 +2,21 @@
 
 > 本專案原名 `webTuner`，於 `v011` 更名為 `tuner`（正式網址 `https://peterkuo.github.io/tuner/`）。較早紀錄與儲存鍵保留原名。
 
+## v016 評審團 Top 3 與關鍵 Bug 修繕（已提交並推送）
+
+- **現況**：依 `docs/REVIEW.md`（原評分 79）完成全部關鍵 Bug 與 Top 3 高槓桿升級，編版 `v016` 並重建 `offline.html`。
+- **本輪修繕摘要**：
+  - **撥弦「餘韻保持」2 秒（`HOLD_MS = 2000`）**：保留 `pitch.js` 核心阻尼與換音瞬移不動，於 `app.js` 在靜音超過 420 ms 後進入 `data-state="hold"`，以 `opacity: .42` 保留最後讀數（音名、頻率、音分與指針）2 秒並於狀態燈顯示 18 語系 `hold`（「等待下一個音…」），有新音進來瞬間覆蓋。
+  - **錯誤狀態清場與 `#hint` 換行防溢位**：`.screen[data-state=error]` 隱藏 `#dial`（`visibility: hidden`）並將錯誤文字置中，不再壓在紅針與刻度上；`[data-state=listen/pending/playing]` 改由正常文流呈現 `#hint` 並隱藏 `#frequency/#cents`，消除多語系折行溢位風險。
+  - **桌機快捷鍵、長按連發與雙擊歸零**：補上全域 `Space` 鍵開關 `#mic` 與 `+`/`-` 鍵微調 A4；`#minus`/`#plus` 加入 `pointerdown` 400 ms 後每 75 ms 自動連發（附防重觸與完整釋放清除）；雙擊 `A4 440 Hz` 讀數一鍵歸回 440 Hz（18 語系 `resetA4` 提示）；頂部地球 `#language` 補齊目前語系 `title` 提示。
+  - **13 吋筆電斷點與試聽音強化**：`style.css` 滿版雙欄高度斷點由 `762px` 下修至 `560px`（`pointer: coarse` 行動裝置橫向維持不變），並為 `801px+` 且 `561–762px` 桌機加上圓角機身緊湊內距；`#tone` 改為 `triangle` 波形、增益 `0.24`（柔和包絡）並延長至 5 秒（同步更新 18 語系 `sound` 與 `README.md`）。
+  - **分享連結支援 `?a4=`**：初始化時解析網址 `?a4=`（415–466 整數，不覆寫既有偏好）；非 440 Hz 時分享網址自動帶上 `?a4=<hz>`。
+- **測試與驗收結果**：
+  - `node tools/offline.mjs` → 成功同步 `offline.html`
+  - `node --test tools/verify.mjs tools/pitch.test.mjs` → **30/30 PASS**
+  - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs tuner` → **0 error(s), 0 warn(s)**
+  - `node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs tuner` → **5/5 gates PASS**
+
 ## v015 R2 規範升級、UI 打磨、CI 與封存（已提交並發布）
 
 - **現況**：依最新 `webapp-kit` 規範（`d6540e5`）完成 `v015` 升級、UI/無障礙打磨、封存 `v014`（`history/v014.html`）、補齊 GitHub Actions CI 與 `tools/smoke.mjs`，並準備推送 `origin/main` 發布 GitHub Pages。**未修改 `webApps` 公開清單**（由協調者統一同步）。

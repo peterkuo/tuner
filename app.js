@@ -59,8 +59,11 @@ function resetPrefs() {
 }
 
 const initialPrefs = readPrefs();
-let choice = matchLanguage(new URLSearchParams(location.search).get('lang')) || initialPrefs.language;
-let reference = initialPrefs.a4;
+const launchQuery = new URLSearchParams(location.search);
+let choice = matchLanguage(launchQuery.get('lang')) || initialPrefs.language;
+const queryA4 = Number(launchQuery.get('a4'));
+let reference = Number.isInteger(queryA4) && queryA4 >= 415 && queryA4 <= 466 ? queryA4 : initialPrefs.a4;
+const HOLD_MS = 2000;
 let t, session, tone, frequency, error, toastTimer, toastFadeTimer;
 el('version').textContent = RELEASE;
 language.add(new Option('', 'auto'));
@@ -133,6 +136,11 @@ function translate() {
   document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
   language.options[0].textContent = t.auto;
   language.value = choice || 'auto';
+  const langTitle = `${t.language}: ${t.name}`;
+  language.title = langTitle;
+  if (language.parentElement) language.parentElement.title = langTitle;
+  const calReadout = document.querySelector('.calibration > div');
+  if (calReadout) calReadout.title = t.resetA4;
   for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
   if (el('crashDismiss')) el('crashDismiss').setAttribute('aria-label', t.close);
   for (const node of document.querySelectorAll('[data-text]')) {
@@ -142,7 +150,7 @@ function translate() {
   const shareStatus = el('shareStatus');
   if (shareStatus?.dataset.statusKey) {
     shareStatus.textContent = shareStatus.dataset.statusKey === 'shareFailed'
-      ? t.shareFailed + ' https://peterkuo.github.io/tuner/'
+      ? t.shareFailed + ' ' + currentShareUrl()
       : t[shareStatus.dataset.statusKey];
   }
   const toast = el('toast');
@@ -170,17 +178,33 @@ el('help').onclick = () => {
 };
 document.addEventListener('keydown', event => {
   if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
-  if (event.key !== '?' || dialog.open) return;
+  if (dialog.open) return;
   const target = event.target;
   if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
-  event.preventDefault();
-  el('help').click();
+  if (event.key === '?') {
+    event.preventDefault();
+    el('help').click();
+  } else if (event.code === 'Space' || event.key === ' ') {
+    if (target && /^(BUTTON|A)$/.test(target.tagName)) return;
+    event.preventDefault();
+    mic.click();
+  } else if (event.key === '-' || event.key === '_') {
+    event.preventDefault();
+    calibrate(-1);
+  } else if (event.key === '+' || event.key === '=') {
+    event.preventDefault();
+    calibrate(1);
+  }
 });
+
+function currentShareUrl() {
+  return 'https://peterkuo.github.io/tuner/' + (reference !== 440 ? '?a4=' + reference : '');
+}
 
 const shareBtn = el('share');
 if (shareBtn) {
   shareBtn.onclick = async () => {
-    const shareUrl = 'https://peterkuo.github.io/tuner/';
+    const shareUrl = currentShareUrl();
     const shareStatus = el('shareStatus');
     const clearStatus = () => {
       if (!shareStatus) return;
@@ -264,7 +288,8 @@ function setText(node, value) {
 }
 function render(reposition = false) {
   const reading = session?.reading;
-  const state = error ? 'error' : session ? reading?.state || (session.stream ? 'listen' : 'pending')
+  const holding = Boolean(session?.holding && reading);
+  const state = error ? 'error' : session ? (holding ? 'hold' : reading?.state || (session.stream ? 'listen' : 'pending'))
     : tone ? 'playing' : 'idle';
   const screen = el('screen');
   if (screen.dataset.state !== state) screen.dataset.state = state;
@@ -290,7 +315,8 @@ function render(reposition = false) {
       el('note').append(Object.assign(document.createElement('sub'), {textContent:octave}));
     }
   }
-  setText(el('frequency'),waiting ? '— Hz' : (frequency || reference).toFixed(1)+' Hz');
+  const shownFreq = holding ? session.lastFrequency : frequency;
+  setText(el('frequency'),waiting ? '— Hz' : (shownFreq || reference).toFixed(1)+' Hz');
   setText(el('cents'),reading ? (cents > 0 ? '+' : '') + cents + ' ¢' : '');
   const [x,y] = point(cents,362);
   const pivot = tall.matches ? 346 : 216;
@@ -305,15 +331,56 @@ function render(reposition = false) {
   }
 }
 
-function calibrate(delta) {
-  reference = Math.min(466,Math.max(415,reference+delta));
+function setReference(value) {
+  const next = Math.min(466, Math.max(415, value));
+  if (next === reference) return;
+  reference = next;
   writePrefs();
   if (tone) tone.osc.frequency.value = reference;
-  if (session) session.reading = session.readNote(frequency, reference, performance.now());
+  if (session) {
+    if (session.holding && session.lastFrequency) {
+      session.lastReading = identify(session.lastFrequency, reference);
+      session.reading = session.lastReading;
+    } else {
+      session.reading = session.readNote(frequency, reference, performance.now());
+    }
+  }
   render();
 }
-el('minus').onclick = () => calibrate(-1);
-el('plus').onclick = () => calibrate(1);
+function calibrate(delta) {
+  setReference(reference + delta);
+}
+function bindRepeat(button, delta) {
+  let delayTimer, repeatTimer, pointerUsed = false;
+  const clearRepeat = () => {
+    clearTimeout(delayTimer);
+    clearInterval(repeatTimer);
+    delayTimer = repeatTimer = undefined;
+  };
+  button.addEventListener('pointerdown', event => {
+    if (event.button !== 0 || button.disabled) return;
+    pointerUsed = true;
+    calibrate(delta);
+    clearRepeat();
+    delayTimer = setTimeout(() => {
+      repeatTimer = setInterval(() => {
+        if (button.disabled) return clearRepeat();
+        calibrate(delta);
+      }, 75);
+    }, 400);
+  });
+  for (const name of ['pointerup', 'pointercancel', 'pointerleave', 'lostpointercapture', 'blur']) {
+    button.addEventListener(name, clearRepeat);
+  }
+  button.addEventListener('click', () => {
+    if (pointerUsed) { pointerUsed = false; return; }
+    calibrate(delta);
+  });
+}
+bindRepeat(el('minus'), -1);
+bindRepeat(el('plus'), 1);
+const calReadout = document.querySelector('.calibration > div');
+if (calReadout) calReadout.addEventListener('dblclick', () => setReference(440));
 
 const AudioEngine = window.AudioContext || window.webkitAudioContext;
 function closeAudio(ctx) {
@@ -373,14 +440,40 @@ mic.onclick = async () => {
       const time = performance.now();
       frequency = update(result.frequency, time);
       const reading = active.readNote(frequency, reference, time);
-      // Show corrections immediately. Limit changes to the last Hz digit
-      // while the needle is steady, including the final update after settling.
-      const value = frequency?.toFixed(1);
-      if (reading?.midi !== active.reading?.midi || reading?.cents !== active.reading?.cents ||
-          (value !== active.shownHz && time - active.shownAt >= 160)) {
-        active.shownAt = time;
-        active.shownHz = value;
-        active.reading = reading;
+      if (reading) {
+        // Show corrections immediately. Limit changes to the last Hz digit
+        // while the needle is steady, including the final update after settling.
+        const wasHolding = active.holding;
+        active.holding = false;
+        active.holdUntil = 0;
+        active.lastReading = reading;
+        active.lastFrequency = frequency;
+        const value = frequency?.toFixed(1);
+        if (wasHolding || reading.midi !== active.reading?.midi || reading.cents !== active.reading?.cents ||
+            (value !== active.shownHz && time - active.shownAt >= 160)) {
+          active.shownAt = time;
+          active.shownHz = value;
+          active.reading = reading;
+          render();
+        }
+      } else if (active.lastReading) {
+        if (!active.holding) {
+          active.holding = true;
+          active.holdUntil = time + HOLD_MS;
+          active.reading = active.lastReading;
+          render();
+        } else if (time >= active.holdUntil) {
+          active.holding = false;
+          active.holdUntil = 0;
+          active.lastReading = null;
+          active.lastFrequency = undefined;
+          active.reading = null;
+          active.shownHz = undefined;
+          render();
+        }
+      } else if (active.reading) {
+        active.reading = null;
+        active.shownHz = undefined;
         render();
       }
     }, 40);
@@ -398,14 +491,15 @@ speaker.onclick = async () => {
     const ctx = active.ctx = new AudioEngine();
     const osc = active.osc = ctx.createOscillator();
     const gain = ctx.createGain();
+    osc.type = 'triangle';
     osc.frequency.value = reference;
     osc.connect(gain).connect(ctx.destination);
     gain.gain.setValueAtTime(0,ctx.currentTime);
-    gain.gain.linearRampToValueAtTime(0.12,ctx.currentTime+0.03);
-    gain.gain.setValueAtTime(0.12,ctx.currentTime+2.85);
-    gain.gain.linearRampToValueAtTime(0,ctx.currentTime+3);
+    gain.gain.linearRampToValueAtTime(0.24,ctx.currentTime+0.04);
+    gain.gain.setValueAtTime(0.24,ctx.currentTime+4.85);
+    gain.gain.linearRampToValueAtTime(0,ctx.currentTime+5);
     osc.start();
-    active.timer = setTimeout(() => { if (tone===active) stop(); },3050);
+    active.timer = setTimeout(() => { if (tone===active) stop(); },5050);
     render();
     await ctx.resume();
   } catch {

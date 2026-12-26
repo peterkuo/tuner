@@ -205,7 +205,14 @@ test('R2 baseline: design tokens, reduced motion, OG meta, defensive prefs and e
   assert.match(js, /schemaVersion/);
   assert.match(js, /window\.addEventListener\('error'/);
   assert.match(js, /window\.addEventListener\('unhandledrejection'/);
-  assert.match(js, /event\.key !== '\?'/);
+  assert.match(js, /event\.key === '\?'/);
+  assert.match(js, /HOLD_MS\s*=\s*2000/);
+  assert.match(js, /event\.code === 'Space'/);
+  assert.match(js, /dblclick/);
+  assert.match(js, /currentShareUrl/);
+  assert.match(css, /\.screen\[data-state=hold\] #needle/);
+  assert.match(css, /\.screen\[data-state=error\] #dial\s*\{\s*visibility:\s*hidden\s*\}/);
+  assert.match(css, /@media \(orientation:landscape\) and \(max-height: 560px\)/);
   assert.doesNotMatch(js + css, /fonts\.googleapis|cdn\.jsdelivr|unpkg\.com|cdnjs\.cloudflare/i);
 });
 

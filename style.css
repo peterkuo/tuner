@@ -156,18 +156,23 @@ select { position:absolute; inset:-1px; width:calc(100% + 2px); height:calc(100%
 [data-state=low] #status,[data-state=high] #status { color:#9a3516; opacity:1 }
 [data-state=tuned] .pitch i,[data-state=tuned] #note,[data-state=tuned] #status,
 [data-state=playing] #status { color: #13603d; opacity: 1 }
-.screen[data-state=error] .indicators { inset:54% 6% 2%; justify-content:center }
+.screen[data-state=hold] #needle,
+.screen[data-state=hold] .readout { opacity: .42 }
+.screen[data-state=error] #dial { visibility:hidden }
+.screen[data-state=error] .indicators { inset:0 6%; justify-content:center }
 [data-state=error] #status { color: #822b13; text-align:center }
 [data-state=error] #status::before,[data-state=error] #signal { display:none }
 [data-state=error] .readout { visibility:hidden }
+.numbers { min-height: 1.2em }
 #hint { display:none }
 [data-state=listen] #hint,[data-state=pending] #hint,[data-state=playing] #hint {
-  display: block; position:absolute; left:3%; right:3%; text-align:center;
+  display: block; padding-inline: 4%; text-align:center;
   font:500 clamp(13px,3.5cqw,19px)/1.24 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
 }
-:is([data-state=listen],[data-state=pending],[data-state=playing]) #frequency { visibility:hidden }
+:is([data-state=listen],[data-state=pending],[data-state=playing]) :is(#frequency,#cents) { display:none }
 .controls { gap: 18px; margin-top: 4px; --key: 68px }
 .calibration { gap: 14px; margin-right:auto; font-size:18px; font-weight:500; white-space:nowrap }
+.calibration > div { cursor: pointer; user-select: none }
 .calibration span { color: var(--muted); margin-right:.15em }
 .calibration b { font-size: 24px; font-variant-numeric: tabular-nums }
 .calibration button,#tone { width:var(--key); height:var(--key); font-size: 34px }
@@ -254,7 +259,12 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere }
 .crash-actions button { min-height:var(--tap-min); min-width:var(--tap-min); padding:0 12px; font-size:.9rem; font-weight:600; border-radius:12px; box-shadow:none }
 #crashReload { background:var(--accent); border-color:#a83412; color:#fff }
 #crashDismiss { font-size:1.3rem; font-weight:500; padding:0 }
-@media (max-width: 800px), (max-height: 762px), (pointer: coarse) and (orientation: portrait) {
+@media (min-width: 801px) and (max-height: 762px) and (min-height: 561px) and (pointer: fine) {
+  body { padding: 14px }
+  main { width: min(100%, 720px, 102vh); padding: 18px 28px 24px; gap: 16px }
+  .controls { --key: 60px; gap: 14px }
+}
+@media (max-width: 800px), (max-height: 560px), (pointer: coarse) and (orientation: portrait) {
   body { padding:0 }
   main {
     width:100%; min-height:100vh; min-height:100dvh;
@@ -299,7 +309,7 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere }
   header strong { font-size:20px }
   .controls { --key:48px; gap:14px }
 }
-@media (orientation:landscape) and (max-height: 762px), (pointer: coarse) and (orientation: landscape) {
+@media (orientation:landscape) and (max-height: 560px), (pointer: coarse) and (orientation: landscape) {
   main { grid-template-columns: minmax(0,1fr) 34%; grid-template-rows:auto 1fr; width:100%; min-height:100dvh; padding-top:var(--clear-top); border:0; box-shadow:none; border-radius:0 }
   body { padding:0 }
   header { grid-column: 1/-1 }

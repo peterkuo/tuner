@@ -172,18 +172,23 @@ select { position:absolute; inset:-1px; width:calc(100% + 2px); height:calc(100%
 [data-state=low] #status,[data-state=high] #status { color:#9a3516; opacity:1 }
 [data-state=tuned] .pitch i,[data-state=tuned] #note,[data-state=tuned] #status,
 [data-state=playing] #status { color: #13603d; opacity: 1 }
-.screen[data-state=error] .indicators { inset:54% 6% 2%; justify-content:center }
+.screen[data-state=hold] #needle,
+.screen[data-state=hold] .readout { opacity: .42 }
+.screen[data-state=error] #dial { visibility:hidden }
+.screen[data-state=error] .indicators { inset:0 6%; justify-content:center }
 [data-state=error] #status { color: #822b13; text-align:center }
 [data-state=error] #status::before,[data-state=error] #signal { display:none }
 [data-state=error] .readout { visibility:hidden }
+.numbers { min-height: 1.2em }
 #hint { display:none }
 [data-state=listen] #hint,[data-state=pending] #hint,[data-state=playing] #hint {
-  display: block; position:absolute; left:3%; right:3%; text-align:center;
+  display: block; padding-inline: 4%; text-align:center;
   font:500 clamp(13px,3.5cqw,19px)/1.24 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
 }
-:is([data-state=listen],[data-state=pending],[data-state=playing]) #frequency { visibility:hidden }
+:is([data-state=listen],[data-state=pending],[data-state=playing]) :is(#frequency,#cents) { display:none }
 .controls { gap: 18px; margin-top: 4px; --key: 68px }
 .calibration { gap: 14px; margin-right:auto; font-size:18px; font-weight:500; white-space:nowrap }
+.calibration > div { cursor: pointer; user-select: none }
 .calibration span { color: var(--muted); margin-right:.15em }
 .calibration b { font-size: 24px; font-variant-numeric: tabular-nums }
 .calibration button,#tone { width:var(--key); height:var(--key); font-size: 34px }
@@ -270,7 +275,12 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere }
 .crash-actions button { min-height:var(--tap-min); min-width:var(--tap-min); padding:0 12px; font-size:.9rem; font-weight:600; border-radius:12px; box-shadow:none }
 #crashReload { background:var(--accent); border-color:#a83412; color:#fff }
 #crashDismiss { font-size:1.3rem; font-weight:500; padding:0 }
-@media (max-width: 800px), (max-height: 762px), (pointer: coarse) and (orientation: portrait) {
+@media (min-width: 801px) and (max-height: 762px) and (min-height: 561px) and (pointer: fine) {
+  body { padding: 14px }
+  main { width: min(100%, 720px, 102vh); padding: 18px 28px 24px; gap: 16px }
+  .controls { --key: 60px; gap: 14px }
+}
+@media (max-width: 800px), (max-height: 560px), (pointer: coarse) and (orientation: portrait) {
   body { padding:0 }
   main {
     width:100%; min-height:100vh; min-height:100dvh;
@@ -315,7 +325,7 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere }
   header strong { font-size:20px }
   .controls { --key:48px; gap:14px }
 }
-@media (orientation:landscape) and (max-height: 762px), (pointer: coarse) and (orientation: landscape) {
+@media (orientation:landscape) and (max-height: 560px), (pointer: coarse) and (orientation: landscape) {
   main { grid-template-columns: minmax(0,1fr) 34%; grid-template-rows:auto 1fr; width:100%; min-height:100dvh; padding-top:var(--clear-top); border:0; box-shadow:none; border-radius:0 }
   body { padding:0 }
   header { grid-column: 1/-1 }
@@ -533,7 +543,7 @@ SOFTWARE.</pre></details>
     </div>
   </div>
 <script>
-const RELEASE = 'v015';
+const RELEASE = 'v016';
 </script>
 <script>
 'use strict';
@@ -1545,7 +1555,7 @@ for (const [code, labels] of Object.entries({
     "shareFailed": "Copy this link:",
     "usage": "Allow the **mic** and play **one note at a time**. Check the **note and octave** first. Raise the pitch on the left, lower it on the right. Center is in tune (**±3 cents**).",
     "privacy": "Audio stays **on your device** and is **never saved**. Switching apps or locking the screen stops tuning.",
-    "sound": "Use **−** and **+** to set **A4 (415–466 Hz)**. The **speaker** stops the mic and plays A4 for 3 seconds. Check volume and silent mode if you hear nothing."
+    "sound": "Use **−** and **+** to set **A4 (415–466 Hz)**. The **speaker** stops the mic and plays A4 for 5 seconds. Check volume and silent mode if you hear nothing."
   },
   "zh-TW": {
     "share": "分享這個應用程式",
@@ -1553,7 +1563,7 @@ for (const [code, labels] of Object.entries({
     "shareFailed": "請複製此連結：",
     "usage": "允許使用**麥克風**後，**一次彈奏或唱一個音**。先確認**音名和八度**。指針偏左就調高，偏右就調低，回到中央綠區（**±3 音分**）就調準了。",
     "privacy": "聲音**只在裝置上分析**，**不錄存、不上傳**。切換 App 或鎖定螢幕會停止調音。",
-    "sound": "用 **−** 和 **+** 調整 **A4（415–466 Hz）**。按**喇叭**會停止收音，播放 3 秒基準音。聽不到時請檢查音量與靜音設定。"
+    "sound": "用 **−** 和 **+** 調整 **A4（415–466 Hz）**。按**喇叭**會停止收音，播放 5 秒基準音。聽不到時請檢查音量與靜音設定。"
   },
   "zh-CN": {
     "share": "分享此应用",
@@ -1561,7 +1571,7 @@ for (const [code, labels] of Object.entries({
     "shareFailed": "请复制此链接：",
     "usage": "允许使用**麦克风**后，**一次弹奏或唱一个音**。先确认**音名和八度**。指针偏左就调高，偏右就调低，回到中央绿区（**±3 音分**）就调准了。",
     "privacy": "声音**仅在设备上分析**，**不保存、不上传**。切换应用或锁屏会停止调音。",
-    "sound": "用 **−** 和 **+** 调整 **A4（415–466 Hz）**。按**扬声器**会停止收音，播放 3 秒基准音。听不到时请检查音量和静音设置。"
+    "sound": "用 **−** 和 **+** 调整 **A4（415–466 Hz）**。按**扬声器**会停止收音，播放 5 秒基准音。听不到时请检查音量和静音设置。"
   },
   "ja": {
     "share": "このアプリを共有",
@@ -1569,7 +1579,7 @@ for (const [code, labels] of Object.entries({
     "shareFailed": "このリンクをコピー：",
     "usage": "**マイク**を許可し、**一音ずつ**鳴らします。**音名とオクターブ**を確認し、針が左なら音を上げ、右なら下げます。中央の緑（**±3 セント**）で合っています。",
     "privacy": "音は**端末内で処理**し、**保存も送信もしません**。アプリの切り替えや画面ロックで停止します。",
-    "sound": "**−** と **+** で **A4（415～466 Hz）**を調整します。**スピーカー**を押すとマイクを止めて基準音を 3 秒鳴らします。音量と消音設定をご確認ください。"
+    "sound": "**−** と **+** で **A4（415～466 Hz）**を調整します。**スピーカー**を押すとマイクを止めて基準音を 5 秒鳴らします。音量と消音設定をご確認ください。"
   },
   "ko": {
     "share": "이 앱 공유하기",
@@ -1577,7 +1587,7 @@ for (const [code, labels] of Object.entries({
     "shareFailed": "이 링크를 복사하세요:",
     "usage": "**마이크**를 허용하고 **한 음씩** 연주하세요. **음이름과 옥타브**를 확인하세요. 바늘이 왼쪽이면 높이고 오른쪽이면 낮추세요. 가운데 녹색 영역(**±3센트**)이 정확합니다.",
     "privacy": "소리는 **기기에서만 처리**하며 **저장하거나 전송하지 않습니다**. 앱 전환이나 화면 잠금 시 중지됩니다.",
-    "sound": "**−** 및 **+** 로 **A4(415~466 Hz)**를 조절하세요. **스피커**를 누르면 마이크가 꺼지고 기준음이 3초간 재생됩니다. 볼륨과 무음 설정을 확인하세요."
+    "sound": "**−** 및 **+** 로 **A4(415~466 Hz)**를 조절하세요. **스피커**를 누르면 마이크가 꺼지고 기준음이 5초간 재생됩니다. 볼륨과 무음 설정을 확인하세요."
   },
   "es": {
     "share": "Compartir esta app",
@@ -1585,7 +1595,7 @@ for (const [code, labels] of Object.entries({
     "shareFailed": "Copia este enlace:",
     "usage": "Permite el **micrófono** y toca **una nota a la vez**. Verifica la **nota y la octava**. Si la aguja está a la izquierda, sube el tono. A la derecha, bájalo. El centro indica afinación (**±3 cents**).",
     "privacy": "El audio se procesa **en el dispositivo** **sin guardarse ni enviarse**. Al cambiar de aplicación o bloquear la pantalla, el afinador se detiene.",
-    "sound": "Ajusta **A4** con **−** y **+** (**415–466 Hz**). El **altavoz** detiene el micrófono y reproduce A4 durante 3 segundos. Comprueba el volumen y el modo silencioso."
+    "sound": "Ajusta **A4** con **−** y **+** (**415–466 Hz**). El **altavoz** detiene el micrófono y reproduce A4 durante 5 segundos. Comprueba el volumen y el modo silencioso."
   },
   "pt": {
     "share": "Compartilhar este app",
@@ -1593,7 +1603,7 @@ for (const [code, labels] of Object.entries({
     "shareFailed": "Copie este link:",
     "usage": "Permita o uso do **microfone** e toque **uma nota por vez**. Confira a **nota e a oitava**. Se a agulha estiver à esquerda, suba o tom. À direita, abaixe. O centro indica afinação (**±3 cents**).",
     "privacy": "O áudio é processado **no aparelho**, **sem ser salvo ou enviado**. Trocar de aplicativo ou bloquear a tela interrompe a afinação.",
-    "sound": "Ajuste **A4** com **−** e **+** (**415–466 Hz**). O **alto-falante** desliga o microfone e toca A4 por 3 segundos. Confira o volume e o modo silencioso."
+    "sound": "Ajuste **A4** com **−** e **+** (**415–466 Hz**). O **alto-falante** desliga o microfone e toca A4 por 5 segundos. Confira o volume e o modo silencioso."
   },
   "fr": {
     "share": "Partager cette appli",
@@ -1601,7 +1611,7 @@ for (const [code, labels] of Object.entries({
     "shareFailed": "Copiez ce lien :",
     "usage": "Autorisez le **micro** et jouez **une note à la fois**. Vérifiez la **note et l’octave**. Montez si l’aiguille est à gauche, descendez si elle est à droite. Au centre, la note est juste (**±3 cents**).",
     "privacy": "Le son reste **sur votre appareil** **sans être enregistré**. Changer d’application ou verrouiller l’écran arrête l’accordeur.",
-    "sound": "Réglez **A4** avec **−** et **+** (**415–466 Hz**). Le **haut-parleur** coupe le micro et joue A4 pendant 3 secondes. Vérifiez le volume et le mode silencieux."
+    "sound": "Réglez **A4** avec **−** et **+** (**415–466 Hz**). Le **haut-parleur** coupe le micro et joue A4 pendant 5 secondes. Vérifiez le volume et le mode silencieux."
   },
   "de": {
     "share": "Diese App teilen",
@@ -1609,7 +1619,7 @@ for (const [code, labels] of Object.entries({
     "shareFailed": "Diesen Link kopieren:",
     "usage": "Erlaube das **Mikrofon** und spiele **einzelne Töne**. Prüfe **Ton und Oktave**. Zeiger links bedeutet höher stimmen, rechts tiefer. In der Mitte stimmt der Ton (**±3 Cent**).",
     "privacy": "Der Ton wird **nur lokal verarbeitet** und **nie gespeichert**. App-Wechsel und Bildschirmsperre stoppen die Messung.",
-    "sound": "Mit **−** und **+** stellst du **A4** ein (**415–466 Hz**). Der **Lautsprecher** schaltet das Mikrofon aus und spielt A4 für 3 Sekunden. Prüfe Lautstärke und Stummschaltung."
+    "sound": "Mit **−** und **+** stellst du **A4** ein (**415–466 Hz**). Der **Lautsprecher** schaltet das Mikrofon aus und spielt A4 für 5 Sekunden. Prüfe Lautstärke und Stummschaltung."
   },
   "it": {
     "share": "Condividi questa app",
@@ -1617,7 +1627,7 @@ for (const [code, labels] of Object.entries({
     "shareFailed": "Copia questo link:",
     "usage": "Consenti il **microfono** e suona **una nota alla volta**. Verifica **nota e ottava**. Se la lancetta va a sinistra, alza il tono. A destra, abbassalo. Al centro sei in tono (**±3 cent**).",
     "privacy": "L’audio resta **sul dispositivo** e **non viene salvato**. Cambiare app o bloccare lo schermo interrompe l’accordatura.",
-    "sound": "Regola **A4** con **−** e **+** (**415–466 Hz**). L’**altoparlante** disattiva il microfono e riproduce A4 per 3 secondi. Controlla volume e modalità silenziosa."
+    "sound": "Regola **A4** con **−** e **+** (**415–466 Hz**). L’**altoparlante** disattiva il microfono e riproduce A4 per 5 secondi. Controlla volume e modalità silenziosa."
   },
   "ru": {
     "share": "Поделиться приложением",
@@ -1625,7 +1635,7 @@ for (const [code, labels] of Object.entries({
     "shareFailed": "Скопируйте эту ссылку:",
     "usage": "Разрешите **микрофон** и играйте **по одной ноте**. Проверьте **ноту и октаву**. Если стрелка слева, повысьте тон, если справа, понизьте. Центр означает точную настройку (**±3 цента**).",
     "privacy": "Звук обрабатывается **на устройстве** и **не сохраняется**. Смена приложения и блокировка экрана останавливают тюнер.",
-    "sound": "Кнопки **−** и **+** меняют **A4 (415–466 Гц)**. **Динамик** отключает микрофон и играет A4 три секунды. Проверьте громкость и беззвучный режим."
+    "sound": "Кнопки **−** и **+** меняют **A4 (415–466 Гц)**. **Динамик** отключает микрофон и играет A4 пять секунд. Проверьте громкость и беззвучный режим."
   },
   "tr": {
     "share": "Bu uygulamayı paylaş",
@@ -1633,7 +1643,7 @@ for (const [code, labels] of Object.entries({
     "shareFailed": "Bu bağlantıyı kopyalayın:",
     "usage": "**Mikrofona** izin verip **tek tek nota** çalın. **Nota ve oktavı** kontrol edin. İbre soldaysa sesi tizleştirin, sağdaysa pesleştirin. Ortada akort doğrudur (**±3 sent**).",
     "privacy": "Ses **cihazda işlenir**, **kaydedilmez ve gönderilmez**. Uygulama değişince veya ekran kilitlenince akort durur.",
-    "sound": "**−** ve **+** ile **A4’ü** ayarlayın (**415–466 Hz**). **Hoparlör** mikrofonu kapatıp 3 saniye A4 çalar. Ses düzeyini ve sessiz modu kontrol edin."
+    "sound": "**−** ve **+** ile **A4’ü** ayarlayın (**415–466 Hz**). **Hoparlör** mikrofonu kapatıp 5 saniye A4 çalar. Ses düzeyini ve sessiz modu kontrol edin."
   },
   "ar": {
     "share": "مشاركة هذا التطبيق",
@@ -1641,7 +1651,7 @@ for (const [code, labels] of Object.entries({
     "shareFailed": "انسخ هذا الرابط:",
     "usage": "اسمح باستخدام **الميكروفون** واعزف **نغمة واحدة في كل مرة**. تحقق من **النغمة والأوكتاف**. ارفع النغمة إذا كان المؤشر إلى اليسار واخفضها إذا كان إلى اليمين. الوسط يعني ضبطًا صحيحًا (**±٣ سنتات**).",
     "privacy": "تتم معالجة الصوت **على الجهاز** **دون حفظه أو إرساله**. يتوقف الضبط عند تبديل التطبيق أو قفل الشاشة.",
-    "sound": "اضبط **A4** باستخدام **−** و **+** (**415–466 هرتز**). يوقف زر **السماعة** الميكروفون ويشغل A4 لمدة ٣ ثوانٍ. تحقق من مستوى الصوت والوضع الصامت."
+    "sound": "اضبط **A4** باستخدام **−** و **+** (**415–466 هرتز**). يوقف زر **السماعة** الميكروفون ويشغل A4 لمدة ٥ ثوانٍ. تحقق من مستوى الصوت والوضع الصامت."
   },
   "hi": {
     "share": "इस ऐप को शेयर करें",
@@ -1649,7 +1659,7 @@ for (const [code, labels] of Object.entries({
     "shareFailed": "यह लिंक कॉपी करें:",
     "usage": "**माइक्रोफ़ोन** की अनुमति दें और **एक बार में एक स्वर** बजाएँ। **स्वर और सप्तक** जाँचें। सुई बाईं ओर हो तो सुर ऊँचा करें, दाईं ओर हो तो नीचा करें। बीच में सुर सही है (**±3 सेंट**)।",
     "privacy": "ध्वनि **आपके डिवाइस पर ही** जाँची जाती है और **सहेजी या भेजी नहीं जाती**। ऐप बदलने या स्क्रीन लॉक करने से ट्यूनिंग रुक जाती है।",
-    "sound": "**−** और **+** से **A4** सेट करें (**415–466 Hz**)। **स्पीकर** माइक्रोफ़ोन बंद करके 3 सेकंड तक A4 बजाता है। वॉल्यूम और साइलेंट मोड जाँचें।"
+    "sound": "**−** और **+** से **A4** सेट करें (**415–466 Hz**)। **स्पीकर** माइक्रोफ़ोन बंद करके 5 सेकंड तक A4 बजाता है। वॉल्यूम और साइलेंट मोड जाँचें।"
   },
   "bn": {
     "share": "এই অ্যাপটি শেয়ার করুন",
@@ -1657,7 +1667,7 @@ for (const [code, labels] of Object.entries({
     "shareFailed": "এই লিঙ্কটি কপি করুন:",
     "usage": "**মাইক্রোফোনের** অনুমতি দিন এবং **একবারে একটি স্বর** বাজান। **স্বর ও সপ্তক** দেখুন। কাঁটা বামে গেলে সুর চড়ান, ডানে গেলে নামান। মাঝে সুর ঠিক (**±৩ সেন্ট**)।",
     "privacy": "শব্দ **কেবল যন্ত্রেই** বিশ্লেষণ করা হয়, **সংরক্ষণ বা পাঠানো হয় না**। অ্যাপ বদলালে বা পর্দা লক করলে টিউনিং থামে।",
-    "sound": "**−** ও **+** দিয়ে **A4** ঠিক করুন (**415–466 Hz**)। **স্পিকার** মাইক্রোফোন বন্ধ করে ৩ সেকেন্ড A4 বাজায়। ভলিউম ও সাইলেন্ট মোড দেখুন।"
+    "sound": "**−** ও **+** দিয়ে **A4** ঠিক করুন (**415–466 Hz**)। **স্পিকার** মাইক্রোফোন বন্ধ করে ৫ সেকেন্ড A4 বাজায়। ভলিউম ও সাইলেন্ট মোড দেখুন।"
   },
   "id": {
     "share": "Bagikan aplikasi ini",
@@ -1665,7 +1675,7 @@ for (const [code, labels] of Object.entries({
     "shareFailed": "Salin tautan ini:",
     "usage": "Izinkan **mikrofon** dan mainkan **satu nada setiap kali**. Periksa **nada dan oktaf**. Naikkan jika jarum di kiri, turunkan jika di kanan. Tengah menandakan nada pas (**±3 sen**).",
     "privacy": "Audio diproses **di perangkat** **tanpa disimpan atau dikirim**. Berganti aplikasi atau mengunci layar menghentikan penyetelan.",
-    "sound": "Atur **A4** dengan **−** dan **+** (**415–466 Hz**). **Speaker** mematikan mikrofon lalu memutar A4 selama 3 detik. Periksa volume dan mode senyap."
+    "sound": "Atur **A4** dengan **−** dan **+** (**415–466 Hz**). **Speaker** mematikan mikrofon lalu memutar A4 selama 5 detik. Periksa volume dan mode senyap."
   },
   "vi": {
     "share": "Chia sẻ ứng dụng này",
@@ -1673,7 +1683,7 @@ for (const [code, labels] of Object.entries({
     "shareFailed": "Sao chép liên kết này:",
     "usage": "Cho phép dùng **micrô** và chơi **từng nốt**. Kiểm tra **tên nốt và quãng tám**. Kim lệch trái thì nâng cao độ, lệch phải thì hạ xuống. Ở giữa là đúng (**±3 cent**).",
     "privacy": "Âm thanh chỉ được xử lý **trên thiết bị**, **không lưu hay gửi đi**. Chuyển ứng dụng hoặc khóa màn hình sẽ dừng lên dây.",
-    "sound": "Chỉnh **A4** bằng **−** và **+** (**415–466 Hz**). Nút **loa** tắt micrô rồi phát A4 trong 3 giây. Kiểm tra âm lượng và chế độ im lặng."
+    "sound": "Chỉnh **A4** bằng **−** và **+** (**415–466 Hz**). Nút **loa** tắt micrô rồi phát A4 trong 5 giây. Kiểm tra âm lượng và chế độ im lặng."
   },
   "th": {
     "share": "แชร์แอปนี้",
@@ -1681,7 +1691,7 @@ for (const [code, labels] of Object.entries({
     "shareFailed": "คัดลอกลิงก์นี้:",
     "usage": "อนุญาตให้ใช้**ไมโครโฟน**แล้วเล่น**ทีละโน้ต** ตรวจสอบ**ชื่อโน้ตและอ็อกเทฟ** ถ้าเข็มชี้ซ้ายให้ปรับสูงขึ้น ถ้าชี้ขวาให้ปรับต่ำลง ตรงกลางคือเสียงตรง (**±3 เซนต์**)",
     "privacy": "เสียงประมวลผล**บนอุปกรณ์เท่านั้น** **ไม่มีการบันทึกหรือส่งออก** การเปลี่ยนแอปหรือล็อกหน้าจอจะหยุดการตั้งเสียง",
-    "sound": "ใช้ **−** และ **+** ปรับ **A4 (415–466 Hz)** ปุ่ม**ลำโพง**จะปิดไมโครโฟนแล้วเล่น A4 นาน 3 วินาที ตรวจสอบระดับเสียงและโหมดปิดเสียง"
+    "sound": "ใช้ **−** และ **+** ปรับ **A4 (415–466 Hz)** ปุ่ม**ลำโพง**จะปิดไมโครโฟนแล้วเล่น A4 นาน 5 วินาที ตรวจสอบระดับเสียงและโหมดปิดเสียง"
   }
 })) Object.assign(messages[code], labels);
 
@@ -1704,6 +1714,27 @@ for (const [code, labels] of Object.entries({
   "id": { "crashText": "Terjadi kesalahan tak terduga.", "crashReload": "Muat ulang", "crashReset": "Reset pengaturan" },
   "vi": { "crashText": "Đã xảy ra lỗi ngoài ý muốn.", "crashReload": "Tải lại", "crashReset": "Đặt lại cài đặt" },
   "th": { "crashText": "เกิดข้อผิดพลาดที่ไม่คาดคิด", "crashReload": "โหลดใหม่", "crashReset": "รีเซ็ตการตั้งค่า" }
+})) Object.assign(messages[code], labels);
+
+for (const [code, labels] of Object.entries({
+  "en": { "hold": "Waiting for next note…", "resetA4": "Double-click to reset to 440 Hz" },
+  "zh-TW": { "hold": "等待下一個音…", "resetA4": "雙擊重設為 440 Hz" },
+  "zh-CN": { "hold": "等待下一个音…", "resetA4": "双击重置为 440 Hz" },
+  "ja": { "hold": "次の音を待機中…", "resetA4": "ダブルクリックで 440 Hz に戻す" },
+  "ko": { "hold": "다음 음 대기 중…", "resetA4": "더블 클릭하여 440 Hz로 재설정" },
+  "es": { "hold": "Esperando la siguiente nota…", "resetA4": "Doble clic para restablecer a 440 Hz" },
+  "pt": { "hold": "Aguardando a próxima nota…", "resetA4": "Clique duas vezes para voltar a 440 Hz" },
+  "fr": { "hold": "En attente de la note suivante…", "resetA4": "Double-cliquez pour réinitialiser à 440 Hz" },
+  "de": { "hold": "Warte auf nächsten Ton…", "resetA4": "Doppelklick zum Zurücksetzen auf 440 Hz" },
+  "it": { "hold": "In attesa della nota successiva…", "resetA4": "Doppio clic per ripristinare 440 Hz" },
+  "ru": { "hold": "Ожидание следующей ноты…", "resetA4": "Двойной клик для сброса к 440 Гц" },
+  "tr": { "hold": "Sonraki nota bekleniyor…", "resetA4": "440 Hz'e sıfırlamak için çift tıklayın" },
+  "ar": { "hold": "بانتظار النغمة التالية…", "resetA4": "انقر مرتين لإعادة الضبط إلى 440 هرتز" },
+  "hi": { "hold": "अगले स्वर की प्रतीक्षा…", "resetA4": "440 Hz पर रीसेट करने के लिए डबल-क्लिक करें" },
+  "bn": { "hold": "পরের স্বরের অপেক্ষায়…", "resetA4": "440 Hz-এ রিসেট করতে ডাবল-ক্লিক করুন" },
+  "id": { "hold": "Menunggu nada berikutnya…", "resetA4": "Klik dua kali untuk kembali ke 440 Hz" },
+  "vi": { "hold": "Đang chờ nốt tiếp theo…", "resetA4": "Nhấp đúp để đặt lại về 440 Hz" },
+  "th": { "hold": "รอโน้ตถัดไป…", "resetA4": "ดับเบิลคลิกเพื่อรีเซ็ตเป็น 440 Hz" }
 })) Object.assign(messages[code], labels);
 </script>
 <script>
@@ -1946,8 +1977,11 @@ function resetPrefs() {
 }
 
 const initialPrefs = readPrefs();
-let choice = matchLanguage(new URLSearchParams(location.search).get('lang')) || initialPrefs.language;
-let reference = initialPrefs.a4;
+const launchQuery = new URLSearchParams(location.search);
+let choice = matchLanguage(launchQuery.get('lang')) || initialPrefs.language;
+const queryA4 = Number(launchQuery.get('a4'));
+let reference = Number.isInteger(queryA4) && queryA4 >= 415 && queryA4 <= 466 ? queryA4 : initialPrefs.a4;
+const HOLD_MS = 2000;
 let t, session, tone, frequency, error, toastTimer, toastFadeTimer;
 el('version').textContent = RELEASE;
 language.add(new Option('', 'auto'));
@@ -2020,6 +2054,11 @@ function translate() {
   document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
   language.options[0].textContent = t.auto;
   language.value = choice || 'auto';
+  const langTitle = `${t.language}: ${t.name}`;
+  language.title = langTitle;
+  if (language.parentElement) language.parentElement.title = langTitle;
+  const calReadout = document.querySelector('.calibration > div');
+  if (calReadout) calReadout.title = t.resetA4;
   for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
   if (el('crashDismiss')) el('crashDismiss').setAttribute('aria-label', t.close);
   for (const node of document.querySelectorAll('[data-text]')) {
@@ -2029,7 +2068,7 @@ function translate() {
   const shareStatus = el('shareStatus');
   if (shareStatus?.dataset.statusKey) {
     shareStatus.textContent = shareStatus.dataset.statusKey === 'shareFailed'
-      ? t.shareFailed + ' https://peterkuo.github.io/tuner/'
+      ? t.shareFailed + ' ' + currentShareUrl()
       : t[shareStatus.dataset.statusKey];
   }
   const toast = el('toast');
@@ -2057,17 +2096,33 @@ el('help').onclick = () => {
 };
 document.addEventListener('keydown', event => {
   if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
-  if (event.key !== '?' || dialog.open) return;
+  if (dialog.open) return;
   const target = event.target;
   if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
-  event.preventDefault();
-  el('help').click();
+  if (event.key === '?') {
+    event.preventDefault();
+    el('help').click();
+  } else if (event.code === 'Space' || event.key === ' ') {
+    if (target && /^(BUTTON|A)$/.test(target.tagName)) return;
+    event.preventDefault();
+    mic.click();
+  } else if (event.key === '-' || event.key === '_') {
+    event.preventDefault();
+    calibrate(-1);
+  } else if (event.key === '+' || event.key === '=') {
+    event.preventDefault();
+    calibrate(1);
+  }
 });
+
+function currentShareUrl() {
+  return 'https://peterkuo.github.io/tuner/' + (reference !== 440 ? '?a4=' + reference : '');
+}
 
 const shareBtn = el('share');
 if (shareBtn) {
   shareBtn.onclick = async () => {
-    const shareUrl = 'https://peterkuo.github.io/tuner/';
+    const shareUrl = currentShareUrl();
     const shareStatus = el('shareStatus');
     const clearStatus = () => {
       if (!shareStatus) return;
@@ -2151,7 +2206,8 @@ function setText(node, value) {
 }
 function render(reposition = false) {
   const reading = session?.reading;
-  const state = error ? 'error' : session ? reading?.state || (session.stream ? 'listen' : 'pending')
+  const holding = Boolean(session?.holding && reading);
+  const state = error ? 'error' : session ? (holding ? 'hold' : reading?.state || (session.stream ? 'listen' : 'pending'))
     : tone ? 'playing' : 'idle';
   const screen = el('screen');
   if (screen.dataset.state !== state) screen.dataset.state = state;
@@ -2177,7 +2233,8 @@ function render(reposition = false) {
       el('note').append(Object.assign(document.createElement('sub'), {textContent:octave}));
     }
   }
-  setText(el('frequency'),waiting ? '— Hz' : (frequency || reference).toFixed(1)+' Hz');
+  const shownFreq = holding ? session.lastFrequency : frequency;
+  setText(el('frequency'),waiting ? '— Hz' : (shownFreq || reference).toFixed(1)+' Hz');
   setText(el('cents'),reading ? (cents > 0 ? '+' : '') + cents + ' ¢' : '');
   const [x,y] = point(cents,362);
   const pivot = tall.matches ? 346 : 216;
@@ -2192,15 +2249,56 @@ function render(reposition = false) {
   }
 }
 
-function calibrate(delta) {
-  reference = Math.min(466,Math.max(415,reference+delta));
+function setReference(value) {
+  const next = Math.min(466, Math.max(415, value));
+  if (next === reference) return;
+  reference = next;
   writePrefs();
   if (tone) tone.osc.frequency.value = reference;
-  if (session) session.reading = session.readNote(frequency, reference, performance.now());
+  if (session) {
+    if (session.holding && session.lastFrequency) {
+      session.lastReading = identify(session.lastFrequency, reference);
+      session.reading = session.lastReading;
+    } else {
+      session.reading = session.readNote(frequency, reference, performance.now());
+    }
+  }
   render();
 }
-el('minus').onclick = () => calibrate(-1);
-el('plus').onclick = () => calibrate(1);
+function calibrate(delta) {
+  setReference(reference + delta);
+}
+function bindRepeat(button, delta) {
+  let delayTimer, repeatTimer, pointerUsed = false;
+  const clearRepeat = () => {
+    clearTimeout(delayTimer);
+    clearInterval(repeatTimer);
+    delayTimer = repeatTimer = undefined;
+  };
+  button.addEventListener('pointerdown', event => {
+    if (event.button !== 0 || button.disabled) return;
+    pointerUsed = true;
+    calibrate(delta);
+    clearRepeat();
+    delayTimer = setTimeout(() => {
+      repeatTimer = setInterval(() => {
+        if (button.disabled) return clearRepeat();
+        calibrate(delta);
+      }, 75);
+    }, 400);
+  });
+  for (const name of ['pointerup', 'pointercancel', 'pointerleave', 'lostpointercapture', 'blur']) {
+    button.addEventListener(name, clearRepeat);
+  }
+  button.addEventListener('click', () => {
+    if (pointerUsed) { pointerUsed = false; return; }
+    calibrate(delta);
+  });
+}
+bindRepeat(el('minus'), -1);
+bindRepeat(el('plus'), 1);
+const calReadout = document.querySelector('.calibration > div');
+if (calReadout) calReadout.addEventListener('dblclick', () => setReference(440));
 
 const AudioEngine = window.AudioContext || window.webkitAudioContext;
 function closeAudio(ctx) {
@@ -2260,14 +2358,40 @@ mic.onclick = async () => {
       const time = performance.now();
       frequency = update(result.frequency, time);
       const reading = active.readNote(frequency, reference, time);
-      // Show corrections immediately. Limit changes to the last Hz digit
-      // while the needle is steady, including the final update after settling.
-      const value = frequency?.toFixed(1);
-      if (reading?.midi !== active.reading?.midi || reading?.cents !== active.reading?.cents ||
-          (value !== active.shownHz && time - active.shownAt >= 160)) {
-        active.shownAt = time;
-        active.shownHz = value;
-        active.reading = reading;
+      if (reading) {
+        // Show corrections immediately. Limit changes to the last Hz digit
+        // while the needle is steady, including the final update after settling.
+        const wasHolding = active.holding;
+        active.holding = false;
+        active.holdUntil = 0;
+        active.lastReading = reading;
+        active.lastFrequency = frequency;
+        const value = frequency?.toFixed(1);
+        if (wasHolding || reading.midi !== active.reading?.midi || reading.cents !== active.reading?.cents ||
+            (value !== active.shownHz && time - active.shownAt >= 160)) {
+          active.shownAt = time;
+          active.shownHz = value;
+          active.reading = reading;
+          render();
+        }
+      } else if (active.lastReading) {
+        if (!active.holding) {
+          active.holding = true;
+          active.holdUntil = time + HOLD_MS;
+          active.reading = active.lastReading;
+          render();
+        } else if (time >= active.holdUntil) {
+          active.holding = false;
+          active.holdUntil = 0;
+          active.lastReading = null;
+          active.lastFrequency = undefined;
+          active.reading = null;
+          active.shownHz = undefined;
+          render();
+        }
+      } else if (active.reading) {
+        active.reading = null;
+        active.shownHz = undefined;
         render();
       }
     }, 40);
@@ -2285,14 +2409,15 @@ speaker.onclick = async () => {
     const ctx = active.ctx = new AudioEngine();
     const osc = active.osc = ctx.createOscillator();
     const gain = ctx.createGain();
+    osc.type = 'triangle';
     osc.frequency.value = reference;
     osc.connect(gain).connect(ctx.destination);
     gain.gain.setValueAtTime(0,ctx.currentTime);
-    gain.gain.linearRampToValueAtTime(0.12,ctx.currentTime+0.03);
-    gain.gain.setValueAtTime(0.12,ctx.currentTime+2.85);
-    gain.gain.linearRampToValueAtTime(0,ctx.currentTime+3);
+    gain.gain.linearRampToValueAtTime(0.24,ctx.currentTime+0.04);
+    gain.gain.setValueAtTime(0.24,ctx.currentTime+4.85);
+    gain.gain.linearRampToValueAtTime(0,ctx.currentTime+5);
     osc.start();
-    active.timer = setTimeout(() => { if (tone===active) stop(); },3050);
+    active.timer = setTimeout(() => { if (tone===active) stop(); },5050);
     render();
     await ctx.resume();
   } catch {

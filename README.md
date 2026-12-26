@@ -16,7 +16,7 @@ On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) co
 2. Check the note and octave first. The tuner shows the nearest note in twelve-tone equal temperament. It cannot tell which note you intended.
 3. If the needle points left, raise the pitch. If it points right, lower it. Green in the center means the displayed error is within ±3 cents. A hundred cents is one semitone.
 
-The idle display shows the A4 reference. Adjust it with − and + from 415 to 466 Hz in 1 Hz steps. The default is 440 Hz. Tap the speaker to stop listening and play A4 for three seconds. Tap again to stop. Check volume, silent mode and audio output if you hear nothing.
+The idle display shows the A4 reference. Adjust it with − and + from 415 to 466 Hz in 1 Hz steps (hold to repeat, double-click the readout to reset to 440 Hz). The default is 440 Hz. Tap the speaker to stop listening and play A4 for five seconds. Tap again to stop. Check volume, silent mode and audio output if you hear nothing.
 
 The detector looks for pitches from 30 to 1400 Hz. Background noise, chords, strong overtones and low-frequency filtering by the microphone can cause missed notes or octave errors. Move closer to the instrument or try the reference tone.
 
